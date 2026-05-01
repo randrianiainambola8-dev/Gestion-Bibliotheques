@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Étudiants')}"></head>
+<style>
+  /* ─── Variables ─── */
+  :root {
+    --primary: #2F6F95;
+    --primary-dark: #1e4f6e;
+    --primary-light: #e8f4fb;
+    --surface: #ffffff;
+    --surface-2: #f7f9fc;
+    --surface-3: #eef2f7;
+    --border: #e2e8f0;
+    --text-1: #0f172a;
+    --text-2: #475569;
+    --text-3: #94a3b8;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 16px;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 16px rgba(0,0,0,0.08), 0 2px 6px rgba(0,0,0,0.04);
+    --shadow-lg: 0 12px 32px rgba(0,0,0,0.12), 0 4px 12px rgba(0,0,0,0.06);
+  }
+
+  /* ─── Layout ─── */
+  .content {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+  }
+
+  /* ─── Page header ─── */
+  .page-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+  }
+
+  .page-title {
+    flex: 1;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-1);
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .page-title i {
+    color: var(--primary);
+    font-size: 1.25rem;
+  }
+
+  /* ─── Buttons ─── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 18px;
+    border-radius: var(--radius-md);
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.18s ease;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(47,111,149,0.3);
+  }
+
+  .btn-primary:hover {
+    background: var(--primary-dark);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 14px rgba(47,111,149,0.35);
+  }
+
+  .btn-blue {
+    background: var(--primary-light);
+    color: var(--primary);
+    border: 1px solid rgba(47,111,149,0.2);
+  }
+
+  .btn-blue:hover {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  /* ─── Excel Dropdown ─── */
+  .dropdown {
+    position: relative;
+    display: inline-block;
+  }
+
+  .dropdown-btn {
+    background: var(--surface);
+    color: var(--text-1);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    font-size: 13.5px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 16px;
+    border-radius: var(--radius-md);
+    transition: all 0.18s;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .dropdown-btn:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    box-shadow: 0 2px 8px rgba(47,111,149,0.15);
+  }
+
+  .dropdown-btn i { color: #1D7648; }
+
+  .dropdown-content {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    background: var(--surface);
+    min-width: 210px;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    flex-direction: column;
+    z-index: 200;
+  }
+
+  .dropdown-content.open {
+    display: flex;
+  }
+
+  .dropdown-content a,
+  .dropdown-content .import-row {
+    padding: 10px 14px;
+    text-decoration: none;
+    color: var(--text-1);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13.5px;
+    cursor: pointer;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+
+  .dropdown-content a:last-child,
+  .dropdown-content .import-row:last-child {
+    border-bottom: none;
+  }
+
+  .dropdown-content a:hover,
+  .dropdown-content .import-row:hover {
+    background: var(--surface-2);
+  }
+
+  .dropdown-content a i { font-size: 14px; color: var(--primary); }
+  .dropdown-content .import-row i { font-size: 14px; color: var(--primary); }
+
+  .import-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .import-row input[type="file"] {
+    flex: 1;
+    font-size: 12px;
+    color: var(--text-2);
+    border: none;
+    outline: none;
+    background: transparent;
+    cursor: pointer;
+    max-width: 110px;
+  }
+
+  .import-row button {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    padding: 4px 10px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .import-row button:hover { background: var(--primary-dark); }
+
+  /* ─── Progress bar ─── */
+  #progressBar {
+    display: none;
+    width: 100%;
+    background: var(--border);
+    border-radius: 99px;
+    margin-top: 8px;
+    height: 5px;
+    overflow: hidden;
+  }
+
+  #progress {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary), #5bc0f8);
+    border-radius: 99px;
+    transition: width 0.05s linear;
+  }
+
+  /* ─── Search bar ─── */
+  .search-bar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 1.25rem;
+    align-items: center;
+  }
+
+  .search-bar input {
+    flex: 1;
+    padding: 10px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    color: var(--text-1);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+    outline: none;
+    transition: border-color 0.18s, box-shadow 0.18s;
+  }
+
+  .search-bar input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(47,111,149,0.12);
+  }
+
+  .search-bar input::placeholder { color: var(--text-3); }
+
+  /* ─── Table wrapper ─── */
+  .table-wrapper {
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  thead {
+    background: var(--surface-3);
+    border-bottom: 1px solid var(--border);
+  }
+
+  thead th {
+    padding: 13px 16px;
+    text-align: left;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text-2);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+
+  thead th:first-child { padding-left: 20px; }
+  thead th:last-child { text-align: center; }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--surface-2); }
+
+  tbody td {
+    padding: 14px 16px;
+    font-size: 14px;
+    color: var(--text-1);
+    vertical-align: middle;
+  }
+
+  tbody td:first-child { padding-left: 20px; color: var(--text-3); font-size: 13px; font-weight: 500; }
+
+  /* ─── Avatar ─── */
+  .avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+    background: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    box-shadow: 0 2px 6px rgba(47,111,149,0.25);
+  }
+
+  .avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .student-name {
+    font-weight: 600;
+    color: var(--text-1);
+    font-size: 14px;
+  }
+
+  .student-info-cell {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  /* ─── Badges ─── */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+
+  .badge::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .badge-success {
+    background: #edfbf3;
+    color: #1a7845;
+    border: 1px solid #b0eecb;
+  }
+
+  .badge-success::before { background: #22c55e; }
+
+  .badge-danger {
+    background: #fff1f2;
+    color: #9b1c1c;
+    border: 1px solid #fecaca;
+  }
+
+  .badge-danger::before { background: #ef4444; }
+
+  /* ─── Action: 3-dot menu ─── */
+  .action-cell {
+    text-align: center;
+    position: relative;
+  }
+
+  .dots-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    color: var(--text-2);
+    font-size: 18px;
+    line-height: 1;
+    transition: background 0.15s, color 0.15s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .dots-btn:hover {
+    background: var(--surface-3);
+    color: var(--text-1);
+  }
+
+  .action-dropdown {
+    display: none;
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 8px;
+    background: var(--surface);
+    min-width: 175px;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    flex-direction: column;
+    z-index: 300;
+  }
+
+  .action-dropdown.open {
+    display: flex;
+  }
+
+  .action-dropdown a,
+  .action-dropdown button.del-btn {
+    padding: 10px 14px;
+    text-decoration: none;
+    color: var(--text-1);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.12s;
+  }
+
+  .action-dropdown a:last-child,
+  .action-dropdown button.del-btn:last-child {
+    border-bottom: none;
+  }
+
+  .action-dropdown a:hover { background: var(--surface-2); }
+  .action-dropdown a.edit-link:hover { background: #fffbeb; color: #92400e; }
+  .action-dropdown button.del-btn:hover { background: #fff5f5; color: #b91c1c; }
+
+  .action-dropdown a i,
+  .action-dropdown button.del-btn i {
+    font-size: 14px;
+    width: 16px;
+    text-align: center;
+    color: var(--text-3);
+  }
+
+  .action-dropdown a.profile-link i { color: var(--primary); }
+  .action-dropdown a.edit-link i { color: #d97706; }
+  .action-dropdown button.del-btn i { color: #ef4444; }
+  .action-dropdown button.del-btn { color: #ef4444; }
+
+  /* ─── Empty state ─── */
+  .empty-state {
+    text-align: center;
+    padding: 4rem 1rem;
+    color: var(--text-3);
+    font-size: 15px;
+  }
+
+  .empty-state-icon {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+    display: block;
+    color: var(--border);
+  }
+</style>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('etudiants')}"></nav>
+<div th:replace="~{fragments/layout :: alertes}"></div>
+<span id="flash-success" th:if="${success}" th:data-msg="${success}" style="display:none"></span>
+<span id="flash-error" th:if="${error}" th:data-msg="${error}" style="display:none"></span>
+
+<div class="content">
+
+  <!-- ── Page header ── -->
+  <div class="page-header">
+
+    <!-- Excel Dropdown -->
+    <div class="dropdown" id="excelDropdown">
+      <button class="dropdown-btn" id="excelBtn">
+        <i class="fa-solid fa-table-cells"></i> Excel Options
+        <i class="fa-solid fa-chevron-down" style="font-size:10px;margin-left:2px;color:var(--text-3)"></i>
+      </button>
+      <div class="dropdown-content" id="excelMenu">
+        <a th:href="@{/export/modele/etudiants}">
+          <i class="fa-solid fa-file-excel"></i> Télécharger modèle
+        </a>
+        <a th:href="@{/export/etudiants}" onclick="startProgress()">
+          <i class="fa-solid fa-file-arrow-down"></i> Exporter Excel
+        </a>
+        <form th:action="@{/export/import/etudiants}" method="post" enctype="multipart/form-data"
+              onsubmit="startProgress()" style="padding:0;margin:0">
+          <div class="import-row">
+            <i class="fa-solid fa-file-arrow-up"></i>
+            <input type="file" name="file" accept=".xlsx,.xls"/>
+            <button type="submit">Importer</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Title -->
+    <div class="page-title">
+      <i class="fa-solid fa-users"></i> Gestion des Étudiants
+    </div>
+
+    <!-- New student -->
+    <a th:href="@{/etudiants/nouveau}" class="btn btn-primary">
+      <i class="fa-solid fa-plus"></i> Nouvel étudiant
+    </a>
+  </div>
+
+  <!-- ── Progress bar ── -->
+  <div id="progressBar"><div id="progress"></div></div>
+
+  <!-- ── Search ── -->
+  <form th:action="@{/etudiants}" method="get" class="search-bar">
+    <input type="text" name="search"
+           placeholder="Rechercher par nom, email, filière…"
+           th:value="${search}"/>
+    <button type="submit" class="btn btn-blue">
+      <i class="fa-solid fa-magnifying-glass"></i> Rechercher
+    </button>
+  </form>
+
+  <!-- ── Table ── -->
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Étudiant</th>
+          <th>Email</th>
+          <th>Filière</th>
+          <th>Niveau</th>
+          <th>Téléphone</th>
+          <th>Statut</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+
+        <!-- Empty state -->
+        <tr th:if="${#lists.isEmpty(etudiants)}">
+          <td colspan="8" class="empty-state">
+            <span class="empty-state-icon"><i class="fa-solid fa-user-slash"></i></span>
+            Aucun étudiant enregistré pour le moment.
+          </td>
+        </tr>
+
+        <!-- Rows -->
+        <tr th:each="etudiant : ${etudiants}">
+
+          <!-- ID -->
+          <td th:text="${etudiant.idEtudiant}"></td>
+
+          <!-- Name + avatar -->
+          <td>
+            <div class="student-info-cell">
+              <div class="avatar">
+                <img th:if="${etudiant.photo != null}"
+                     th:src="@{'/uploads/etudiants/' + ${etudiant.photo}}"/>
+                <span th:unless="${etudiant.photo != null}"
+                      th:text="${#strings.substring(etudiant.nomEtudiant,0,1)}"></span>
+              </div>
+              <span class="student-name"
+                    th:text="${etudiant.nomEtudiant + ' ' + etudiant.prenomEtudiant}"></span>
+            </div>
+          </td>
+
+          <!-- Email -->
+          <td th:text="${etudiant.email}" style="color:var(--text-2);font-size:13.5px"></td>
+
+          <!-- Filière -->
+          <td th:text="${etudiant.filiere}"></td>
+
+          <!-- Niveau -->
+          <td th:text="${etudiant.niveau}"></td>
+
+          <!-- Téléphone -->
+          <td th:text="${etudiant.telephone}" style="color:var(--text-2);font-size:13.5px"></td>
+
+          <!-- Statut -->
+          <td>
+            <span class="badge badge-success" th:if="${etudiant.actif}">Actif</span>
+            <span class="badge badge-danger" th:unless="${etudiant.actif}">Inactif</span>
+          </td>
+
+          <!-- ── 3-dot action menu ── -->
+          <td class="action-cell">
+            <button class="dots-btn" onclick="toggleActionMenu(this, event)" aria-label="Actions">
+              ⋮
+            </button>
+            <div class="action-dropdown">
+              <!-- Profil -->
+              <a class="profile-link"
+                 th:href="@{/etudiants/profil/{id}(id=${etudiant.idEtudiant})}">
+                <i class="fa-solid fa-eye"></i> Voir profil
+              </a>
+              <!-- Modifier -->
+              <a class="edit-link"
+                 th:href="@{/etudiants/modifier/{id}(id=${etudiant.idEtudiant})}">
+                <i class="fa-solid fa-pen-to-square"></i> Modifier
+              </a>
+              <!-- Supprimer -->
+              <button class="del-btn"
+                  th:onclick="'confirmerSuppression('
+                      + '&quot;/etudiants/supprimer/' + ${etudiant.idEtudiant} + '&quot;'
+                      + ', &quot;Supprimer cet étudiant ?&quot;)'">
+                <i class="fa-solid fa-trash"></i> Supprimer
+              </button>
+            </div>
+          </td>
+
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div><!-- /content -->
+
+<script>
+  /* ── Excel dropdown ── */
+  const excelBtn  = document.getElementById('excelBtn');
+  const excelMenu = document.getElementById('excelMenu');
+
+  excelBtn.addEventListener('click', e => {
+    e.stopPropagation();
+    excelMenu.classList.toggle('open');
+  });
+
+  /* ── Progress bar ── */
+  function startProgress() {
+    const bar = document.getElementById('progressBar');
+    const fill = document.getElementById('progress');
+    bar.style.display = 'block';
+    fill.style.width = '0%';
+    let w = 0;
+    const iv = setInterval(() => {
+      if (w >= 95) clearInterval(iv);
+      else w += 4;
+      fill.style.width = w + '%';
+    }, 40);
+  }
+
+  /* ── 3-dot action menus ── */
+  function toggleActionMenu(btn, e) {
+    e.stopPropagation();
+    const menu = btn.nextElementSibling;
+    const isOpen = menu.classList.contains('open');
+    // close all
+    document.querySelectorAll('.action-dropdown.open').forEach(m => m.classList.remove('open'));
+    excelMenu.classList.remove('open');
+    if (!isOpen) menu.classList.add('open');
+  }
+
+  /* ── Close all dropdowns on outside click ── */
+  document.addEventListener('click', () => {
+    document.querySelectorAll('.action-dropdown.open').forEach(m => m.classList.remove('open'));
+    excelMenu.classList.remove('open');
+  });
+</script>
+</body>
+</html>

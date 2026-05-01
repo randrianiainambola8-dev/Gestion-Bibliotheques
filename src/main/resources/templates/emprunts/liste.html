@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Emprunts')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('emprunts')}"></nav>
+<div th:replace="~{fragments/layout :: alertes}"></div>
+<span id="flash-success" th:if="${success}" th:data-msg="${success}" style="display:none"></span>
+<span id="flash-error" th:if="${error}" th:data-msg="${error}" style="display:none"></span>
+
+<div class="content">
+    <div class="page-header">
+        <div style="margin-bottom:20px">
+            <a th:href="@{/export/emprunts}" class="btn btn-success btn-sm"
+               onclick="showAlert('info', 'Téléchargement en cours...')">
+                <i class="fa-solid fa-file-arrow-down"></i> Exporter Excel
+            </a>
+        </div>
+        <div class="page-title"><i class="fa-solid fa-clipboard-list"></i> Gestion des Emprunts</div>
+        <a th:href="@{/emprunts/nouveau}" class="btn btn-primary">+ Nouvel emprunt</a>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Étudiant</th>
+                    <th>Livre</th>
+                    <th>Date emprunt</th>
+                    <th>Date retour prévue</th>
+                    <th>Jours retard</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:if="${#lists.isEmpty(emprunts)}">
+                    <td colspan="8" class="empty-state">Aucun emprunt enregistré.</td>
+                </tr>
+                <tr th:each="emprunt : ${emprunts}">
+                    <td th:text="${emprunt.idEmprunt}"></td>
+                    <td th:text="${emprunt.etudiant.nomEtudiant + ' ' + emprunt.etudiant.prenomEtudiant}"></td>
+                    <td th:text="${emprunt.livre.titre}"></td>
+                    <td th:text="${emprunt.dateEmprunt}"></td>
+                    <td th:text="${emprunt.datePrevue}"></td>
+                    <td>
+                        <span style="color:#ef4444;font-weight:600"
+                              th:if="${emprunt.jourRetard > 0}"
+                              th:text="${emprunt.jourRetard + ' j'}"></span>
+                        <span style="color:#64748b"
+                              th:unless="${emprunt.jourRetard > 0}">—</span>
+                    </td>
+                    <td>
+                        <span class="badge badge-info"
+                              th:if="${emprunt.statut == 'EN_COURS'}">En cours</span>
+                        <span class="badge badge-danger"
+                              th:if="${emprunt.statut == 'EN_RETARD'}">En retard</span>
+                        <span class="badge badge-success"
+                              th:if="${emprunt.statut == 'RENDU'}">Rendu</span>
+                    </td>
+                    <td>
+                        <div class="actions">
+                            <a th:href="@{/emprunts/retourner/{id}(id=${emprunt.idEmprunt})}"
+                               class="btn btn-success btn-sm"
+                               th:if="${emprunt.statut != 'RENDU'}"
+                               th:onclick="'event.preventDefault(); confirmerRetour(&quot;/emprunts/retourner/' + ${emprunt.idEmprunt} + '&quot;)'">
+                               Retourner
+                            </a>
+                            <button class="btn btn-danger btn-sm"
+                                th:onclick="'confirmerSuppression('
+                                    + '&quot;/emprunts/supprimer/' + ${emprunt.idEmprunt} + '&quot;'
+                                    + ', &quot;Supprimer cet emprunt ?&quot;)'">
+                                Supprimer
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+function confirmerRetour(url) {
+    document.getElementById('swal-container').innerHTML = `
+        <div class="swal-overlay">
+            <div class="swal-box">
+                <div class="swal-icon">📚</div>
+                <div class="swal-title">Confirmer le retour</div>
+                <div class="swal-msg">Confirmer le retour de ce livre ?</div>
+                <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+                    <button class="swal-btn" style="background:#e2e8f0;color:#1a1a2e"
+                            onclick="closeAlert()">Annuler</button>
+                    <button class="swal-btn success"
+                            onclick="window.location.href='${url}'">Confirmer</button>
+                </div>
+            </div>
+        </div>`;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Nouvelle réservation')}"></head>
+<!-- CSS -->
+<link href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.bootstrap5.css"- rel="stylesheet">
+
+<!-- JS -->
+<script src="https://cdn.jsdelivr.net/npm/tom-select/dist/js/tom-select.complete.min.js"></script>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('reservations')}"></nav>
+<div th:replace="~{fragments/layout :: alertes}"></div>
+
+<div class="content">
+    <div class="page-header">
+        <div class="page-title">Nouvelle réservation</div>
+        <a th:href="@{/reservations}" class="btn btn-secondary">Retour</a>
+    </div>
+
+    <div class="card" style="max-width:600px;margin:0 auto">
+        <form th:action="@{/reservations/sauvegarder}" th:object="${reservation}" method="post">
+           <div class="form-group" style="margin-bottom:20px">
+                <label>Étudiant</label>
+                <select id="etudiantSelect" th:field="*{etudiant.idEtudiant}" required>
+                    <option value="">-- Choisir un étudiant --</option>
+                    <option th:each="etudiant : ${etudiants}"
+                            th:value="${etudiant.idEtudiant}"
+                            th:text="${etudiant.nomEtudiant + ' ' + etudiant.prenomEtudiant}">
+                    </option>
+                </select>
+            </div>
+
+            <div class="form-group" style="margin-bottom:20px">
+                <label>Livre</label>
+                <select id="livreSelect" th:field="*{livre.idLivre}" required>
+                    <option value="">-- Choisir un livre --</option>
+                    <option th:each="livre : ${livres}"
+                            th:value="${livre.idLivre}"
+                            th:text="${livre.titre + ' (' + livre.qteDisponible + ' dispo)'}">
+                    </option>
+                </select>
+            </div>
+            <div class="form-actions">
+                <a th:href="@{/reservations}" class="btn btn-secondary">Annuler</a>
+                <button type="submit" class="btn btn-primary">Réserver</button>
+            </div>
+        </form>
+    </div>
+</div>
+<script>
+        document.addEventListener("DOMContentLoaded", function() {
+            new TomSelect("#etudiantSelect", {
+                searchField: ["text"],  // recherche sur le texte
+                maxItems: 1,
+                placeholder: "-- Choisir un étudiant --"
+            });
+
+            new TomSelect("#livreSelect", {
+                searchField: ["text"],
+                maxItems: 1,
+                placeholder: "-- Choisir un livre --"
+            });
+        });
+</script>
+</body>
+</html>

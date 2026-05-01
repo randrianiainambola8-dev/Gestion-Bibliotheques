@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Utilisateurs')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('utilisateurs')}"></nav>
+<div th:replace="~{fragments/layout :: alertes}"></div>
+<span id="flash-success" th:if="${success}" th:data-msg="${success}" style="display:none"></span>
+<span id="flash-error" th:if="${error}" th:data-msg="${error}" style="display:none"></span>
+
+<div class="content">
+    <div class="page-header">
+        <div class="page-title"> <i class="fa-solid fa-user-shield"></i> Gestion des Utilisateurs</div>
+        <a th:href="@{/utilisateurs/nouveau}" class="btn btn-primary">
+            + Nouvel utilisateur
+        </a>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Nom d'utilisateur</th>
+                    <th>Rôle</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:if="${#lists.isEmpty(utilisateurs)}">
+                    <td colspan="5" class="empty-state">
+                        Aucun utilisateur enregistré.
+                    </td>
+                </tr>
+                <tr th:each="utilisateur : ${utilisateurs}">
+                    <td th:text="${utilisateur.id}"></td>
+                    <td>
+                        <div style="display:flex;align-items:center;gap:10px">
+                            <div style="width:36px;height:36px;border-radius:50%;
+                                        background:#1e3a5f;display:flex;
+                                        align-items:center;justify-content:center;
+                                        color:white;font-size:14px;font-weight:700"
+                                 th:text="${#strings.substring(utilisateur.username,0,1).toUpperCase()}">
+                            </div>
+                            <span th:text="${utilisateur.username}"></span>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="badge badge-info"
+                              th:if="${utilisateur.role == 'ROLE_ADMIN'}">
+                            Admin
+                        </span>
+                        <span class="badge badge-warning"
+                              th:if="${utilisateur.role == 'ROLE_BIBLIOTHECAIRE'}">
+                            Bibliothécaire
+                        </span>
+                    </td>
+                    <td>
+                        <span class="badge badge-success"
+                              th:if="${utilisateur.actif}">Actif</span>
+                        <span class="badge badge-danger"
+                              th:unless="${utilisateur.actif}">Inactif</span>
+                    </td>
+                    <td>
+                        <div class="actions">
+                            <a th:href="@{/utilisateurs/modifier/{id}(id=${utilisateur.id})}"
+                               class="btn btn-warning btn-sm">Modifier</a>
+                            <button class="btn btn-danger btn-sm"
+                                th:onclick="'confirmerSuppression('
+                                    + '&quot;/utilisateurs/supprimer/' + ${utilisateur.id} + '&quot;'
+                                    + ', &quot;Supprimer cet utilisateur ?&quot;)'">
+                                Supprimer
+                            </button>
+                            <a th:href="@{/utilisateurs/reset-password/{id}(id=${utilisateur.id})}"
+                                class="btn btn-secondary btn-sm"
+                                title="Réinitialiser le mot de passe">
+                                 <i class="fa-solid fa-key"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Livres')}"></head>
+<style>
+/* Conteneur du dropdown */
+.dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+/* Bouton du menu */
+.dropdown-btn {
+  background-color:#2F6F95;;
+  color: white;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.2s;
+}
+
+/* Contenu du menu */
+.dropdown-content {
+  display: none;
+  position: absolute;
+  top: 110%;
+  left: 0;
+  background-color: white;
+  min-width: 220px;
+  border-radius: 8px;
+  box-shadow: 0px 8px 16px rgba(0,0,0,0.2);
+  overflow: hidden;
+  flex-direction: column;
+  transition: all 0.3s ease;
+  z-index: 100;
+}
+
+/* Items */
+.dropdown-content a, .dropdown-content form {
+  padding: 10px 14px;
+  text-decoration: none;
+  color: #333;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.dropdown-content a:hover, .dropdown-content form:hover {
+  background-color: #f0f4f8;
+}
+
+/* Affichage au survol */
+.dropdown:hover .dropdown-content {
+  display: flex;
+}
+
+/* Barre de progression */
+#progressBar {
+  display: none;
+  width: 100%;
+  background: #e2e8f0;
+  border-radius: 8px;
+  margin-top: 5px;
+}
+
+#progress {
+  width: 0%;
+  height: 6px;
+  background: #3b82f6;
+  border-radius: 8px;
+}
+</style>
+ <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<body>
+<nav th:replace="~{fragments/layout :: navbar('livres')}"></nav>
+<div th:replace="~{fragments/layout :: alertes}"></div>
+<span id="flash-success" th:if="${success}" th:data-msg="${success}" style="display:none"></span>
+<span id="flash-error" th:if="${error}" th:data-msg="${error}" style="display:none"></span>
+<div class="content">
+    <div class="page-header">
+                <!-- Modèle Excel à télécharger -->
+                    <div class="dropdown">
+               <button class="dropdown-btn">
+                   <i class="fa-solid fa-table-cells"></i> Excel Options
+               </button>
+               <div class="dropdown-content">
+
+                   <!-- Télécharger modèle Excel -->
+                   <a th:href="@{/export/modele/livres}">
+                       <i class="fa-solid fa-file-excel"></i> Télécharger modèle
+                   </a>
+
+                   <!-- Exporter Excel -->
+                   <a th:href="@{/export/livres}" onclick="startProgress()">
+                       <i class="fa-solid fa-file-arrow-down"></i> Exporter Excel
+                   </a>
+
+                   <!-- Importer Excel -->
+                   <form th:action="@{/export/import/livres}" method="post"
+                         enctype="multipart/form-data" onsubmit="startProgress()"
+                         style="display:flex;gap:8px;align-items:center; padding:0;">
+                       <input type="file" name="file" accept=".xlsx,.xls"
+                              style="flex:1; padding:6px; font-size:12px; border:1.5px solid #e2e8f0;
+                                     border-radius:8px; background:white"/>
+                       <button type="submit" class="btn btn-sm btn-primary">📤 Importer</button>
+                   </form>
+               </div>
+           </div>
+
+           <!-- Barre de progression -->
+           <div id="progressBar">
+               <div id="progress"></div>
+           </div>
+        <div class="page-title"><i class="fa-solid fa-book"></i> Gestion des Livres</div>
+        <a th:href="@{/livres/nouveau}" class="btn btn-primary">+ Nouveau livre</a>
+    </div>
+    <form th:action="@{/livres}" method="get" class="search-bar">
+        <input type="text" onkeyup="this.form.submit()" name="search"
+               placeholder="Rechercher par titre..."
+               th:value="${search}" />
+        <button type="submit" class="btn btn-blue">Rechercher</button>
+    </form>
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Titre</th>
+                    <th>Auteur</th>
+                    <th>Catégorie</th>
+                    <th>Année</th>
+                    <th>Total</th>
+                    <th>Disponible</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:if="${#lists.isEmpty(livres)}">
+                    <td colspan="8" class="empty-state">
+                        Aucun livre enregistré.
+                    </td>
+                </tr>
+                <tr th:each="livre : ${livres}">
+                    <td th:text="${livreStat.count}"></td>
+                    <td>
+                        <div style="font-weight:600;color:#1a1a2e"
+                             th:text="${livre.titre}"></div>
+                    </td>
+                    <td th:text="${livre.auteur}"></td>
+                    <td th:text="${livre.categorie}"></td>
+                    <td th:text="${livre.annee}"></td>
+                    <td th:text="${livre.qteTotal}"></td>
+                    <td>
+                        <span class="badge badge-success"
+                        th:if="${livre.qteDisponible > 0 && livre.qteDisponible <= livre.qteTotal}"
+                        th:text="${livre.qteDisponible}"></span>
+
+                        <!-- ️ Disponible dépasse le total — erreur de données -->
+                        <span class="badge badge-warning"
+                              th:if="${livre.qteDisponible > livre.qteTotal}"
+                              th:text="${livre.qteDisponible} + ' ️'"></span>
+
+                        <!-- Épuisé -->
+                        <span class="badge badge-danger"
+                              th:if="${livre.qteDisponible <= 0}">Épuisé</span>
+                    </td>
+                    <td>
+                        <div class="actions">
+                            <a th:href="@{/livres/modifier/{id}(id=${livre.idLivre})}"
+                               class="btn btn-warning btn-sm">Modifier</a>
+
+                            <!-- ✅ BOUTON CORRIGÉ -->
+                            <button class="btn btn-danger btn-sm"
+                                th:data-url="@{/livres/supprimer/{id}(id=${livre.idLivre})}"
+                                th:data-titre="${livre.titre}"
+                                onclick="confirmerSuppression(this.dataset.url, 'Supprimer : ' + this.dataset.titre)">
+                                Supprimer
+                            </button>
+
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+<script>
+function startProgress() {
+    const progressBar = document.getElementById('progressBar');
+    const progress = document.getElementById('progress');
+    progressBar.style.display = 'block';
+    progress.style.width = '0%';
+
+    let width = 0;
+    const interval = setInterval(() => {
+        if(width >= 100){
+            clearInterval(interval);
+            progressBar.style.display = 'none';
+        } else {
+            width += 5; // vitesse animation
+            progress.style.width = width + '%';
+        }
+    }, 50);
+}
+</script>
+</body>
+</html>

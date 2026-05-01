@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security6">
+<head th:replace="~{fragments/layout :: head('Tableau de bord')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('dashboard')}"></nav>
+<div th:replace="~{fragments/layout :: alertes}"></div>
+<span id="flash-success" th:if="${success}" th:data-msg="${success}" style="display:none"></span>
+<span id="flash-error" th:if="${error}" th:data-msg="${error}" style="display:none"></span>
+
+<div class="content">
+    <div class="page-header">
+        <div>
+            <div class="page-title"><img src="/images/biblio.PNG" alt="logo"></div>
+            <p style="font-size:14px;color:#64748b;margin-top:4px">
+            </p>
+        </div>
+    </div>
+
+    <div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
+        <div class="stat-value blue" th:text="${totalEtudiants}">0</div>
+        <div class="stat-label">Étudiants inscrits</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon"><i class="fa-solid fa-book"></i></div>
+        <div class="stat-value blue" th:text="${totalLivres}">0</div>
+        <div class="stat-label">Livres</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon"><i class="fa-solid fa-clipboard-list"></i></div>
+        <div class="stat-value warning" th:text="${empruntsActifs}">0</div>
+        <div class="stat-label">Emprunts actifs</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon"><i class="fa-solid fa-clock"></i></div>
+        <div class="stat-value danger" th:text="${totalRetards}">0</div>
+        <div class="stat-label">Retards</div>
+    </div>
+        
+    </div>
+
+    <!-- Accès rapides -->
+    <div class="section-title">Accès rapides</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:28px;margin-top:16px">
+
+    <a th:href="@{/etudiants/nouveau}" class="card"
+       style="text-decoration:none;text-align:center;border-top:4px solid #1e40af;transition:transform 0.2s;cursor:pointer"
+       onmouseover="this.style.transform='translateY(-3px)'"
+       onmouseout="this.style.transform='none'">
+
+        <div style="font-size:28px;margin-bottom:8px">
+            <i class="fa-solid fa-user-plus"></i>
+        </div>
+        <div style="font-size:14px;font-weight:600;color:#1a1a2e">
+            Ajouter un étudiant
+        </div>
+    </a>
+
+    <a th:href="@{/livres/nouveau}" class="card"
+       style="text-decoration:none;text-align:center;border-top:4px solid #1e40af;transition:transform 0.2s;cursor:pointer"
+       onmouseover="this.style.transform='translateY(-3px)'"
+       onmouseout="this.style.transform='none'">
+
+        <div style="font-size:28px;margin-bottom:8px">
+            <i class="fa-solid fa-book-medical"></i>
+        </div>
+        <div style="font-size:14px;font-weight:600;color:#1a1a2e">
+            Ajouter un livre
+        </div>
+    </a>
+
+    <a th:href="@{/emprunts/nouveau}" class="card"
+       style="text-decoration:none;text-align:center;border-top:4px solid #1e40af;transition:transform 0.2s;cursor:pointer"
+       onmouseover="this.style.transform='translateY(-3px)'"
+       onmouseout="this.style.transform='none'">
+
+        <div style="font-size:28px;margin-bottom:8px">
+            <i class="fa-solid fa-file-circle-plus"></i>
+        </div>
+        <div style="font-size:14px;font-weight:600;color:#1a1a2e">
+            Créer un emprunt
+        </div>
+    </a>
+
+    </div>
+
+    <!-- Derniers emprunts -->
+    <div class="section-title">Derniers emprunts</div>
+    <div class="table-wrapper" style="margin-top:16px">
+        <table>
+            <thead>
+                <tr>
+                    <th>Étudiant</th>
+                    <th>Livre</th>
+                    <th>Date emprunt</th>
+                    <th>Date retour prévue</th>
+                    <th>Statut</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:if="${#lists.isEmpty(dernierEmprunts)}">
+                    <td colspan="5" class="empty-state">Aucun emprunt enregistré.</td>
+                </tr>
+                <tr th:each="emprunt : ${dernierEmprunts}">
+                    <td th:text="${emprunt.etudiant.nomEtudiant + ' ' + emprunt.etudiant.prenomEtudiant}"></td>
+                    <td th:text="${emprunt.livre.titre}"></td>
+                    <td th:text="${emprunt.dateEmprunt}"></td>
+                    <td th:text="${emprunt.datePrevue}"></td>
+                    <td>
+                        <span class="badge badge-info"
+                              th:if="${emprunt.statut == 'EN_COURS'}">En cours</span>
+                        <span class="badge badge-danger"
+                              th:if="${emprunt.statut == 'EN_RETARD'}">En retard</span>
+                        <span class="badge badge-success"
+                              th:if="${emprunt.statut == 'RENDU'}">Rendu</span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

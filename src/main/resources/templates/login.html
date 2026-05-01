@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bibliothèque - Connexion</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Lato', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #2F6F95;
+        }
+
+        /* ── Animation d'entrée ── */
+        .page-wrapper {
+            display: flex;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+            max-width: 900px;
+            width: 95vw;
+            min-height: 520px;
+
+            /* Animation au chargement */
+            animation: slideUp 0.65s cubic-bezier(0.22, 0.68, 0, 1.2) both;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px) scale(0.96);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .photo-panel {
+            flex: 1;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .login-card {
+            width: 360px;
+            background: white;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-topbar {
+            height: 5px;
+            background: #2F6F95;
+        }
+
+        .card-header {
+            text-align: center;
+            padding: 25px;
+        }
+
+        .card-header img {
+            width: 200px;
+        }
+
+        .card-body {
+            padding: 20px 35px;
+        }
+
+        label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #2F6F95;
+            letter-spacing: 0.4px;
+        }
+
+        .form-group { margin-bottom: 18px; }
+
+        .input-wrap { position: relative; }
+
+        .input-icon {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #2F6F95;
+            font-size: 13px;
+        }
+
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 10px 38px 10px 35px;
+            border: 1px solid #d0d0d0;
+            border-radius: 6px;
+            outline: none;
+            font-family: 'Lato', sans-serif;
+            font-size: 0.88rem;
+            color: #333;
+            transition: border-color 0.25s, box-shadow 0.25s;
+        }
+
+        input[type="text"]:focus,
+        input[type="password"]:focus {
+            border-color: #2F6F95;
+            box-shadow: 0 0 0 3px rgba(47, 111, 149, 0.15);
+        }
+
+        /* ── Toggle visibilité mot de passe ── */
+        .toggle-password {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #aaa;
+            font-size: 13px;
+            background: none;
+            border: none;
+            padding: 0;
+            transition: color 0.2s;
+        }
+
+        .toggle-password:hover {
+            color: #2F6F95;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 12px;
+            background: #2F6F95;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 700;
+            font-family: 'Lato', sans-serif;
+            font-size: 0.9rem;
+            letter-spacing: 0.5px;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .btn-login:hover { background: #245a78; }
+        .btn-login:active { transform: scale(0.98); }
+
+        /* ── Toasts redessinés ── */
+        .toast-container {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            align-items: center;
+            pointer-events: none;
+        }
+
+        .toast {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 18px;
+            border-radius: 8px;
+            font-family: 'Lato', sans-serif;
+            font-size: 0.84rem;
+            font-weight: 700;
+            opacity: 0;
+            transform: translateY(16px);
+            transition: opacity 0.35s cubic-bezier(0.22, 0.68, 0, 1.2),
+                        transform 0.35s cubic-bezier(0.22, 0.68, 0, 1.2);
+            pointer-events: none;
+            min-width: 260px;
+            max-width: 360px;
+            border-left: 4px solid transparent;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.10);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .toast.error {
+            background: #fff0f0;
+            color: #c0392b;
+            border-left-color: #e74c3c;
+        }
+
+        .toast.success {
+            background: #f0fff6;
+            color: #1a7a4a;
+            border-left-color: #2ecc71;
+        }
+
+        .toast-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            flex-shrink: 0;
+            color: white;
+        }
+
+        .toast.error   .toast-icon { background: #e74c3c; }
+        .toast.success .toast-icon { background: #2ecc71; }
+
+        .toast-msg { flex: 1; }
+
+        .toast-close {
+            cursor: pointer;
+            opacity: 0.45;
+            background: none;
+            border: none;
+            font-size: 14px;
+            color: inherit;
+            padding: 0;
+            line-height: 1;
+            transition: opacity 0.2s;
+        }
+
+        .toast-close:hover { opacity: 1; }
+
+        /* ── Overlay centré ── */
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+
+        background: rgba(47, 111, 149, 0.25); /* bleu transparent */
+        backdrop-filter: blur(4px);
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        opacity: 0;
+        pointer-events: none;
+        transition: 0.3s ease;
+        z-index: 9999;
+    }
+
+    .modal-overlay.show {
+        opacity: 1;
+        pointer-events: all;
+    }
+
+    /* ── Box du message ── */
+    .modal-box {
+        background: white;
+        padding: 25px 30px;
+        border-radius: 12px;
+        width: 320px;
+
+        text-align: center;
+
+        box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+
+        transform: translateY(20px) scale(0.95);
+        transition: 0.3s ease;
+    }
+
+    .modal-overlay.show .modal-box {
+        transform: translateY(0) scale(1);
+    }
+
+    /* ── Icône ── */
+    .modal-icon {
+        width: 55px;
+        height: 55px;
+        margin: 0 auto 15px;
+
+        border-radius: 50%;
+        background: #2F6F95;
+        color: white;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        font-size: 22px;
+    }
+
+    /* ── Texte ── */
+    .modal-text {
+        font-weight: 700;
+        color: #2F6F95;
+        margin-bottom: 20px;
+    }
+
+    /* ── Bouton ── */
+    .modal-btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 6px;
+        background: #2F6F95;
+        color: white;
+        cursor: pointer;
+        font-weight: 700;
+    }
+
+    .modal-btn:hover {
+        background: #245a78;
+    }
+            /* ── Responsive ── */
+            @media (max-width: 600px) {
+                .photo-panel { display: none; }
+                .login-card { width: 100%; }
+            }
+
+    </style>
+</head>
+
+<body>
+
+<!-- Toasts redessinés -->
+<div class="toast-container">
+    <div id="toast-error" class="toast error">
+        <div class="toast-icon"><i class="fa fa-times"></i></div>
+        <span class="toast-msg">Identifiant ou mot de passe incorrect</span>
+        <button class="toast-close" onclick="hideToast('toast-error')">
+            <i class="fa fa-times"></i>
+        </button>
+    </div>
+    <div id="toast-success" class="toast success">
+        <div class="toast-icon"><i class="fa fa-check"></i></div>
+        <span class="toast-msg">Déconnexion réussie</span>
+        <button class="toast-close" onclick="hideToast('toast-success')">
+            <i class="fa fa-times"></i>
+        </button>
+    </div>
+</div>
+
+<!-- Messages Thymeleaf cachés -->
+<span id="errorMsg"  th:if="${param.error}"  style="display:none"></span>
+<span id="logoutMsg" th:if="${param.logout}" style="display:none"></span>
+
+<div class="page-wrapper">
+
+    <div class="photo-panel left"
+         th:style="'background-image: url(' + @{/images/pexels-wendelmoretti-1850022.jpg} + ')'">
+    </div>
+
+    <div class="login-card">
+
+        <div class="card-topbar"></div>
+
+        <div class="card-header">
+            <img src="/images/biblio.PNG" alt="logo">
+        </div>
+
+        <div class="card-body">
+
+            <form th:action="@{/login}" method="post" onsubmit="return handleLogin(event)">
+
+                <div class="form-group">
+                    <label>Nom d'utilisateur</label>
+                    <div class="input-wrap">
+                        <i class="fa fa-user input-icon"></i>
+                        <input type="text" name="username" required placeholder="Votre identifiant">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Mot de passe</label>
+                    <div class="input-wrap">
+                        <i class="fa fa-lock input-icon"></i>
+                        <!-- ✅ id="password" ajouté -->
+                        <input type="password" id="password" name="password" required placeholder="••••••••">
+                        <button type="button" class="toggle-password" onclick="togglePassword()" title="Afficher / masquer">
+                            <i class="fa fa-eye" id="toggle-icon"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-login">Se connecter</button>
+
+            </form>
+        </div>
+    </div>
+
+    <div class="photo-panel right"
+         th:style="'background-image: url(' + @{/images/pexels-pixabay-256559.jpg} + ')'">
+    </div>
+
+</div>
+    <div id="modal-error" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-icon">
+                <i class="fa fa-exclamation"></i>
+            </div>
+
+            <div class="modal-text" id="modal-message">
+                Identifiant ou mot de passe incorrect
+            </div>
+
+            <button class="modal-btn" onclick="closeModal()">
+                OK
+            </button>
+        </div>
+    </div>
+<script>
+    function togglePassword() {
+        const input = document.getElementById('password');
+        const icon  = document.getElementById('toggle-icon');
+    
+        if (!input || !icon) return;
+    
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.classList.remove('fa-eye');
+            icon.classList.add('fa-eye-slash');
+        } else {
+            input.type = 'password';
+            icon.classList.remove('fa-eye-slash');
+            icon.classList.add('fa-eye');
+        }
+    }
+    
+    /* ── MODAL ── */
+    function showError(message) {
+        const modal = document.getElementById('modal-error');
+        const text  = document.getElementById('modal-message');
+    
+        text.textContent = message;
+        modal.classList.add('show');
+    }
+    
+    function closeModal() {
+        document.getElementById('modal-error').classList.remove('show');
+    }
+    
+    /* ── IMPORTANT : suppression TOASTS automatiques ── */
+    window.addEventListener('DOMContentLoaded', () => {
+    
+        // ❌ ON SUPPRIME LES TOASTS
+        // ❌ plus de showToast ici
+    
+        // ✔ ON UTILISE SEULEMENT MODAL
+        if (document.getElementById('errorMsg')) {
+            showError("Identifiant ou mot de passe incorrect");
+        }
+    
+        if (document.getElementById('logoutMsg')) {
+            showError("Déconnexion réussie");
+        
+            // ✔ supprimer le paramètre logout de l'URL
+            const url = new URL(window.location);
+            url.searchParams.delete("logout");
+            window.history.replaceState({}, document.title, url);
+        }
+       
+    });
+</script>
+
+</body>
+</html>

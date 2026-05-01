@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('Nouvel emprunt')}"></head>
+
+<!-- CSS TomSelect -->
+<link href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.bootstrap5.css" rel="stylesheet">
+
+<!-- JS TomSelect -->
+<script src="https://cdn.jsdelivr.net/npm/tom-select/dist/js/tom-select.complete.min.js"></script>
+
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar('emprunts')}"></nav>
+<div th:replace="~{fragments/layout :: alertes}"></div>
+
+<div class="content">
+
+    <div class="page-header">
+        <div class="page-title">Nouvel emprunt</div>
+        <a th:href="@{/emprunts}" class="btn btn-secondary">Retour</a>
+    </div>
+
+    <div class="card" style="max-width:600px;margin:0 auto">
+
+        <form th:action="@{/emprunts/sauvegarder}" th:object="${emprunt}" method="post">
+
+            <!-- 👤 Étudiant -->
+            <div class="form-group" style="margin-bottom:20px">
+                <label>Étudiant</label>
+                <select id="etudiantSelect"
+                        th:field="*{etudiant.idEtudiant}"
+                        required>
+                    <option value="">-- Choisir un étudiant --</option>
+                    <option th:each="etudiant : ${etudiants}"
+                            th:value="${etudiant.idEtudiant}"
+                            th:text="${etudiant.nomEtudiant + ' ' + etudiant.prenomEtudiant}">
+                    </option>
+                </select>
+            </div>
+
+            <!-- 📚 Livre -->
+            <div class="form-group" style="margin-bottom:20px">
+                <label>Livre</label>
+                <select id="livreSelect"
+                        th:field="*{livre.idLivre}"
+                        required>
+                    <option value="">-- Choisir un livre --</option>
+                    <option th:each="livre : ${livres}"
+                            th:value="${livre.idLivre}"
+                            th:text="${livre.titre + ' (' + livre.qteDisponible + ' dispo)'}">
+                    </option>
+                </select>
+            </div>
+
+            <!-- 📅 Date -->
+            <div class="form-group" style="margin-bottom:20px">
+                <label>Date de retour prévue</label>
+                <input type="date" th:field="*{datePrevue}" required/>
+            </div>
+
+            <div class="form-actions">
+                <a th:href="@{/emprunts}" class="btn btn-secondary">Annuler</a>
+                <button type="submit" class="btn btn-primary">Créer l'emprunt</button>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+<!-- ✅ INIT TOMSELECT -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const etu = document.getElementById("etudiantSelect");
+    const liv = document.getElementById("livreSelect");
+
+    if (etu) {
+        new TomSelect(etu, {
+            maxItems: 1,
+            placeholder: "Rechercher un étudiant...",
+            create: false
+        });
+    }
+
+    if (liv) {
+        new TomSelect(liv, {
+            maxItems: 1,
+            placeholder: "Rechercher un livre...",
+            create: false
+        });
+    }
+
+});
+</script>
+
+</body>
+</html>

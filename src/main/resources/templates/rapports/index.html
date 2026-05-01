@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Rapports')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('rapports')}"></nav>
+<div th:replace="~{fragments/layout :: alertes}"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+
+<div class="content">
+    <div class="page-header">
+        <div class="page-title">
+        <i class="fa-solid fa-chart-line"></i> Rapports et Statistiques
+        </div>
+    </div>
+
+    <div class="section-title">Vue générale</div>
+    <div class="stats-grid" style="margin-top:16px">
+    <div class="stat-card">
+        <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
+        <div class="stat-value blue" th:text="${stats.totalEtudiants}">0</div>
+        <div class="stat-label">Total étudiants</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon"><i class="fa-solid fa-user-check"></i></div>
+        <div class="stat-value success" th:text="${stats.etudiantsActifs}">0</div>
+        <div class="stat-label">Étudiants actifs</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon"><i class="fa-solid fa-book"></i></div>
+        <div class="stat-value blue" th:text="${stats.totalLivres}">0</div>
+        <div class="stat-label">Total livres</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon"><i class="fa-solid fa-book-open"></i></div>
+        <div class="stat-value success" th:text="${stats.livresDisponibles}">0</div>
+        <div class="stat-label">Livres disponibles</div>
+    </div>
+        
+    </div>
+
+    <div class="section-title">Statistiques des emprunts</div>
+    <div class="stats-grid" style="margin-top:16px">
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fa-solid fa-clipboard-list"></i></div>
+            <div class="stat-value" th:text="${stats.totalEmprunts}">0</div>
+            <div class="stat-label">Total emprunts</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fa-solid fa-rotate"></i></div>
+            <div class="stat-value warning" th:text="${stats.empruntsEnCours}">0</div>
+            <div class="stat-label">En cours</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fa-solid fa-clock"></i></div>
+            <div class="stat-value danger" th:text="${stats.empruntsEnRetard}">0</div>
+            <div class="stat-label">En retard</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fa-solid fa-circle-check"></i></div>
+            <div class="stat-value success" th:text="${stats.empruntsRendus}">0</div>
+            <div class="stat-label">Rendus</div>
+        </div>
+    </div>
+
+    <div class="section-title">Statistiques des réservations</div>
+    <div class="stats-grid-3" style="margin-top:16px">
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fa-solid fa-bookmark"></i></div>
+            <div class="stat-value" th:text="${stats.totalReservations}">0</div>
+            <div class="stat-label">Total réservations</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fa-solid fa-hourglass-half"></i></div>
+            <div class="stat-value warning" th:text="${stats.reservationsEnAttente}">0</div>
+            <div class="stat-label">En attente</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fa-solid fa-circle-check"></i></div>
+            <div class="stat-value success" th:text="${stats.reservationsConfirmees}">0</div>
+            <div class="stat-label">Confirmées</div>
+        </div>
+    </div>
+
+    <!-- Graphiques -->
+    <div class="section-title">Graphiques</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:16px;margin-bottom:32px">
+        <div class="card">
+            <div style="font-size:14px;font-weight:600;color:#1a1a2e;margin-bottom:16px">
+                Statut des emprunts
+            </div>
+            <canvas id="chartEmprunts" height="140"></canvas>
+        </div>
+        <div class="card">
+            <div style="font-size:14px;font-weight:600;color:#1a1a2e;margin-bottom:16px">
+                Stock des livres
+            </div>
+            <canvas id="chartLivres" height="140"></canvas>
+        </div>
+    </div>
+
+    <!-- Emprunts en retard -->
+    <div class="section-title">Détail des emprunts en retard</div>
+    <div class="table-wrapper" style="margin-top:16px;margin-bottom:32px">
+        <table>
+            <thead>
+                <tr>
+                    <th>Étudiant</th>
+                    <th>Email</th>
+                    <th>Livre</th>
+                    <th>Date prévue</th>
+                    <th>Jours retard</th>
+                    <th>Statut</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:if="${#lists.isEmpty(empruntsEnRetard)}">
+                    <td colspan="6" class="empty-state">Aucun emprunt en retard.</td>
+                </tr>
+                <tr th:each="emprunt : ${empruntsEnRetard}">
+                    <td th:text="${emprunt.etudiant.nomEtudiant + ' ' + emprunt.etudiant.prenomEtudiant}"></td>
+                    <td th:text="${emprunt.etudiant.email}"></td>
+                    <td th:text="${emprunt.livre.titre}"></td>
+                    <td th:text="${emprunt.datePrevue}"></td>
+                    <td style="color:#ef4444;font-weight:600"
+                        th:text="${emprunt.jourRetard + ' j'}"></td>
+                    <td><span class="badge badge-danger">En retard</span></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Stock livres -->
+    <div class="section-title">Stock des livres</div>
+    <div class="table-wrapper" style="margin-top:16px">
+        <table>
+            <thead>
+                <tr>
+                    <th>Titre</th>
+                    <th>Auteur</th>
+                    <th>Catégorie</th>
+                    <th>Total</th>
+                    <th>Disponible</th>
+                    <th>Emprunté</th>
+                    <th>Statut</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="livre : ${tousLivres}">
+                    <td th:text="${livre.titre}"></td>
+                    <td th:text="${livre.auteur}"></td>
+                    <td th:text="${livre.categorie}"></td>
+                    <td th:text="${livre.qteTotal}"></td>
+                    <td th:text="${livre.qteDisponible}"></td>
+                    <td th:text="${livre.qteTotal - livre.qteDisponible}"></td>
+                    <td>
+                        <span class="badge badge-success"
+                              th:if="${livre.qteDisponible > 0}">Disponible</span>
+                        <span class="badge badge-danger"
+                              th:unless="${livre.qteDisponible > 0}">Épuisé</span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+    <script th:inline="javascript">
+    const enCours = [[${stats.empruntsEnCours}]];
+    const enRetard = [[${stats.empruntsEnRetard}]];
+    const rendus = [[${stats.empruntsRendus}]];
+    const totalLivres = [[${stats.totalLivres}]];
+    const livresDispos = [[${stats.livresDisponibles}]];
+
+    // ✅ Graphique emprunts (corrigé)
+    new Chart(document.getElementById('chartEmprunts'), {
+        type: 'doughnut',
+        data: {
+            labels: ['En cours', 'En retard', 'Rendus'],
+            datasets: [{
+                data: [enCours, enRetard, rendus],
+                backgroundColor: ['#3b82f6', '#ef4444', '#22c55e'],
+                borderWidth: 0,
+                hoverOffset: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            cutout: '70%', // style moderne
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        usePointStyle: true,
+                        padding: 15
+                    }
+                }
+            }
+        }
+    });
+
+    // ✅ Graphique livres (déjà bon mais amélioré)
+    new Chart(document.getElementById('chartLivres'), {
+        type: 'bar',
+        data: {
+            labels: ['Disponibles', 'Empruntés'],
+            datasets: [{
+                label: 'Livres',
+                data: [livresDispos, totalLivres - livresDispos],
+                backgroundColor: ['#22c55e', '#f59e0b'],
+                borderRadius: 10,
+                barThickness: 30
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: { display: false }
+                },
+                x: {
+                    grid: { display: false }
+                }
+            }
+        }
+    });
+</script>
+</body>
+</html>
