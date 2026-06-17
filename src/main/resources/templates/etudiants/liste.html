@@ -49,10 +49,7 @@
     gap: 10px;
   }
 
-  .page-title i {
-    color: var(--primary);
-    font-size: 1.25rem;
-  }
+  .page-title i { color: var(--primary); font-size: 1.25rem; }
 
   /* ─── Buttons ─── */
   .btn {
@@ -70,28 +67,14 @@
     white-space: nowrap;
   }
 
-  .btn-primary {
-    background: var(--primary);
-    color: #fff;
-    box-shadow: 0 2px 8px rgba(47,111,149,0.3);
-  }
-
-  .btn-primary:hover {
-    background: var(--primary-dark);
-    transform: translateY(-1px);
-    box-shadow: 0 4px 14px rgba(47,111,149,0.35);
-  }
-
-  .btn-blue {
-    background: var(--primary-light);
-    color: var(--primary);
-    border: 1px solid rgba(47,111,149,0.2);
-  }
-
-  .btn-blue:hover {
-    background: var(--primary);
-    color: #fff;
-  }
+  .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 2px 8px rgba(47,111,149,0.3); }
+  .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+  .btn-blue { background: var(--primary-light); color: var(--primary); border: 1px solid rgba(47,111,149,0.2); }
+  .btn-blue:hover { background: var(--primary); color: #fff; }
+  .btn-danger-solid { background: #ef4444; color: #fff; }
+  .btn-danger-solid:hover { background: #dc2626; }
+  .btn-cancel { background: var(--surface-3); color: var(--text-2); }
+  .btn-cancel:hover { background: var(--border); }
 
   /* ─── Excel Dropdown ─── */
   .dropdown {
@@ -115,13 +98,8 @@
     box-shadow: var(--shadow-sm);
   }
 
-  .dropdown-btn:hover {
-    border-color: var(--primary);
-    color: var(--primary);
-    box-shadow: 0 2px 8px rgba(47,111,149,0.15);
-  }
-
-  .dropdown-btn i { color: #1D7648; }
+  .dropdown-btn:hover { border-color: var(--primary); color: var(--primary); }
+  .dropdown-btn i.excel-icon { color: #1D7648; }
 
   .dropdown-content {
     display: none;
@@ -138,12 +116,9 @@
     z-index: 200;
   }
 
-  .dropdown-content.open {
-    display: flex;
-  }
+  .dropdown-content.open { display: flex; }
 
-  .dropdown-content a,
-  .dropdown-content .import-row {
+  .dropdown-content a, .dropdown-content .import-row {
     padding: 10px 14px;
     text-decoration: none;
     color: var(--text-1);
@@ -156,118 +131,170 @@
     transition: background 0.15s;
   }
 
-  .dropdown-content a:last-child,
-  .dropdown-content .import-row:last-child {
-    border-bottom: none;
-  }
-
-  .dropdown-content a:hover,
-  .dropdown-content .import-row:hover {
-    background: var(--surface-2);
-  }
-
-  .dropdown-content a i { font-size: 14px; color: var(--primary); }
-  .dropdown-content .import-row i { font-size: 14px; color: var(--primary); }
-
-  .import-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
+  .dropdown-content a:last-child, .dropdown-content .import-row:last-child { border-bottom: none; }
+  .dropdown-content a:hover, .dropdown-content .import-row:hover { background: var(--surface-2); }
+  .dropdown-content a i, .dropdown-content .import-row i { font-size: 14px; color: var(--primary); }
 
   .import-row input[type="file"] {
-    flex: 1;
-    font-size: 12px;
-    color: var(--text-2);
-    border: none;
-    outline: none;
-    background: transparent;
-    cursor: pointer;
-    max-width: 110px;
+    flex: 1; font-size: 12px; color: var(--text-2);
+    border: none; outline: none; background: transparent;
+    cursor: pointer; max-width: 110px;
   }
 
   .import-row button {
-    background: var(--primary);
-    color: #fff;
-    border: none;
-    padding: 4px 10px;
-    border-radius: var(--radius-sm);
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.15s;
+    background: var(--primary); color: #fff; border: none;
+    padding: 4px 10px; border-radius: var(--radius-sm);
+    font-size: 12px; font-weight: 600; cursor: pointer;
   }
 
   .import-row button:hover { background: var(--primary-dark); }
 
   /* ─── Progress bar ─── */
-  #progressBar {
-    display: none;
-    width: 100%;
-    background: var(--border);
-    border-radius: 99px;
-    margin-top: 8px;
-    height: 5px;
-    overflow: hidden;
-  }
+  #progressBar { display:none; width:100%; background:var(--border); border-radius:99px; margin-top:8px; height:5px; overflow:hidden; }
+  #progress { width:0%; height:100%; background:linear-gradient(90deg,var(--primary),#5bc0f8); border-radius:99px; transition:width .05s linear; }
 
-  #progress {
-    width: 0%;
-    height: 100%;
-    background: linear-gradient(90deg, var(--primary), #5bc0f8);
-    border-radius: 99px;
-    transition: width 0.05s linear;
-  }
-
-  /* ─── Search bar ─── */
-  .search-bar {
+  /* ─── Filters ─── */
+  .filters-bar {
     display: flex;
-    gap: 10px;
-    margin-bottom: 1.25rem;
+    gap: 8px;
+    margin-bottom: 1rem;
     align-items: center;
+    flex-wrap: nowrap;
+    overflow-x: auto;
   }
 
-  .search-bar input {
-    flex: 1;
-    padding: 10px 16px;
+  .filters-bar input, .filters-bar select {
+    padding: 6px 10px;
     border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    font-size: 14px;
+    border-radius: 8px;
+    font-size: 13px;
     color: var(--text-1);
     background: var(--surface);
     box-shadow: var(--shadow-sm);
     outline: none;
     transition: border-color 0.18s, box-shadow 0.18s;
+    cursor: pointer;
+    height: 34px;
   }
 
-  .search-bar input:focus {
+  .filters-bar input { flex: 0 0 220px; min-width: 180px; }
+  .filters-bar input::placeholder { color: var(--text-3); }
+  .filters-bar input:focus, .filters-bar select:focus {
     border-color: var(--primary);
     box-shadow: 0 0 0 3px rgba(47,111,149,0.12);
   }
+  .filters-bar select { flex: 0 0 150px; }
 
-  .search-bar input::placeholder { color: var(--text-3); }
+  .filters-bar button {
+    height: 34px;
+    padding: 0 12px;
+  }
 
-  /* ─── Table wrapper ─── */
+  /* ─── Bulk action bar ─── */
+  #bulkBar {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    margin-bottom: 12px;
+    background: linear-gradient(135deg, #e8f4fb, #f0f9ff);
+    border: 1px solid rgba(47,111,149,0.25);
+    border-radius: 12px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+    backdrop-filter: blur(6px);
+    animation: slideFade 0.25s ease;
+  }
+
+  #bulkBar.show { display: flex; }
+
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .bulk-count {
+    font-weight: 700;
+    background: var(--primary);
+    color: #fff;
+    border-radius: 50px;
+    padding: 4px 12px;
+    font-size: 12px;
+  }
+
+  .bulk-sep { color: var(--text-3); }
+
+  .bulk-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.2s ease;
+    text-decoration: none;
+  }
+
+  .bulk-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+  }
+  .bulk-btn-danger  { background:#fff1f2; color:#b91c1c; border-color:#fecaca; }
+  .bulk-btn-danger:hover  { background:#fee2e2; }
+  .bulk-btn-success { background:#f0fdf4; color:#15803d; border-color:#bbf7d0; }
+  .bulk-btn-success:hover { background:#dcfce7; }
+  .bulk-btn-warn    { background:#fffbeb; color:#92400e; border-color:#fde68a; }
+  .bulk-btn-warn:hover    { background:#fef3c7; }
+  .bulk-btn-excel   { background:#f0fdf4; color:#166534; border-color:#bbf7d0; }
+  .bulk-btn-excel:hover   { background:#dcfce7; }
+  .bulk-btn-print   { background:var(--surface-3); color:var(--text-2); border-color:var(--border); }
+  .bulk-btn-print:hover   { background:var(--border); }
+  .bulk-btn-cancel  { background:transparent; color:var(--text-3); border:none; }
+  .bulk-btn-cancel:hover  { color:var(--text-2); }
+
+  /* ─── Table info ─── */
+  .table-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 13px;
+    color: var(--text-3);
+  }
+
+  /* ─── Table wrapper — SCROLLBAR quand > 10 lignes ─── */
   .table-wrapper {
     background: var(--surface);
     border-radius: var(--radius-lg);
     border: 1px solid var(--border);
     box-shadow: var(--shadow-md);
     overflow: hidden;
+    /* Scrollbar vertical : ~10 lignes (chaque ligne ~53px + thead ~46px) */
+    max-height: 576px;
+    overflow-y: auto;
   }
 
-  table {
-    width: 100%;
-    border-collapse: collapse;
-  }
+  /* Scrollbar personnalisée (Webkit) */
+  .table-wrapper::-webkit-scrollbar { width: 6px; }
+  .table-wrapper::-webkit-scrollbar-track { background: var(--surface-2); }
+  .table-wrapper::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+  .table-wrapper::-webkit-scrollbar-thumb:hover { background: var(--text-3); }
 
+  table { width: 100%; border-collapse: collapse; }
+
+  /* En-tête collant au scroll */
   thead {
     background: var(--surface-3);
     border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 10;
   }
 
   thead th {
-    padding: 13px 16px;
+    padding: 13px 14px;
     text-align: left;
     font-size: 11.5px;
     font-weight: 700;
@@ -275,10 +302,11 @@
     text-transform: uppercase;
     letter-spacing: 0.06em;
     white-space: nowrap;
+    background: var(--surface-3);
   }
 
-  thead th:first-child { padding-left: 20px; }
-  thead th:last-child { text-align: center; }
+  thead th.chk-col, tbody td.chk-col { width: 42px; text-align: center; padding: 0 8px; }
+  thead th:last-child, tbody td:last-child { text-align: center; }
 
   tbody tr {
     border-bottom: 1px solid var(--border);
@@ -287,118 +315,70 @@
 
   tbody tr:last-child { border-bottom: none; }
   tbody tr:hover { background: var(--surface-2); }
+  tbody tr.row-selected { background: #e8f4fb !important; }
 
   tbody td {
-    padding: 14px 16px;
+    padding: 13px 14px;
     font-size: 14px;
     color: var(--text-1);
     vertical-align: middle;
   }
 
-  tbody td:first-child { padding-left: 20px; color: var(--text-3); font-size: 13px; font-weight: 500; }
+  tbody td.id-col { color: var(--text-3); font-size: 13px; font-weight: 500; }
+
+  /* ─── Checkbox ─── */
+  input[type="checkbox"] {
+    width: 16px; height: 16px;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
 
   /* ─── Avatar ─── */
   .avatar {
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    overflow: hidden;
-    flex-shrink: 0;
+    width: 36px; height: 36px; border-radius: 50%;
+    overflow: hidden; flex-shrink: 0;
     background: var(--primary);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 14px;
-    font-weight: 700;
-    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; color: #fff;
     box-shadow: 0 2px 6px rgba(47,111,149,0.25);
   }
 
-  .avatar img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; }
 
-  .student-name {
-    font-weight: 600;
-    color: var(--text-1);
-    font-size: 14px;
-  }
-
-  .student-info-cell {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
+  .student-info-cell { display: flex; align-items: center; gap: 11px; }
+  .student-name { font-weight: 600; color: var(--text-1); font-size: 14px; }
 
   /* ─── Badges ─── */
   .badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 4px 10px;
-    border-radius: 99px;
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.01em;
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: 99px;
+    font-size: 12px; font-weight: 600;
   }
 
-  .badge::before {
-    content: '';
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    display: inline-block;
-  }
+  .badge::before { content:''; width:6px; height:6px; border-radius:50%; display:inline-block; }
 
-  .badge-success {
-    background: #edfbf3;
-    color: #1a7845;
-    border: 1px solid #b0eecb;
-  }
+  .badge-success { background:#edfbf3; color:#1a7845; border:1px solid #b0eecb; }
+  .badge-success::before { background:#22c55e; }
+  .badge-danger  { background:#fff1f2; color:#9b1c1c; border:1px solid #fecaca; }
+  .badge-danger::before  { background:#ef4444; }
 
-  .badge-success::before { background: #22c55e; }
-
-  .badge-danger {
-    background: #fff1f2;
-    color: #9b1c1c;
-    border: 1px solid #fecaca;
-  }
-
-  .badge-danger::before { background: #ef4444; }
-
-  /* ─── Action: 3-dot menu ─── */
-  .action-cell {
-    text-align: center;
-    position: relative;
-  }
+  /* ─── 3-dot menu ─── */
+  .action-cell { text-align: center; position: relative; }
 
   .dots-btn {
-    background: none;
-    border: none;
-    cursor: pointer;
-    padding: 6px 10px;
-    border-radius: var(--radius-sm);
-    color: var(--text-2);
-    font-size: 18px;
-    line-height: 1;
+    background: none; border: none; cursor: pointer;
+    padding: 6px 10px; border-radius: var(--radius-sm);
+    color: var(--text-2); font-size: 18px; line-height: 1;
+    display: inline-flex; align-items: center; justify-content: center;
     transition: background 0.15s, color 0.15s;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
   }
 
-  .dots-btn:hover {
-    background: var(--surface-3);
-    color: var(--text-1);
-  }
+  .dots-btn:hover { background: var(--surface-3); color: var(--text-1); }
 
+  /* Le menu est positionné en fixed pour échapper au overflow:hidden du table-wrapper */
   .action-dropdown {
     display: none;
-    position: absolute;
-    top: calc(100% + 4px);
-    right: 8px;
+    position: fixed;
     background: var(--surface);
     min-width: 175px;
     border-radius: var(--radius-md);
@@ -406,84 +386,129 @@
     border: 1px solid var(--border);
     overflow: hidden;
     flex-direction: column;
-    z-index: 300;
+    z-index: 9999;
   }
 
-  .action-dropdown.open {
-    display: flex;
+  .action-dropdown.open { display: flex; }
+
+  .action-dropdown a, .action-dropdown button.del-btn {
+    padding: 10px 14px; text-decoration: none; color: var(--text-1);
+    display: flex; align-items: center; gap: 10px;
+    font-size: 13.5px; font-weight: 500; cursor: pointer;
+    border: none; background: none; width: 100%; text-align: left;
+    border-bottom: 1px solid var(--border); transition: background 0.12s;
   }
 
-  .action-dropdown a,
-  .action-dropdown button.del-btn {
-    padding: 10px 14px;
-    text-decoration: none;
-    color: var(--text-1);
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 13.5px;
-    font-weight: 500;
-    cursor: pointer;
-    border: none;
-    background: none;
-    width: 100%;
-    text-align: left;
-    border-bottom: 1px solid var(--border);
-    transition: background 0.12s;
-  }
-
-  .action-dropdown a:last-child,
-  .action-dropdown button.del-btn:last-child {
-    border-bottom: none;
-  }
-
+  .action-dropdown a:last-child, .action-dropdown button.del-btn:last-child { border-bottom: none; }
   .action-dropdown a:hover { background: var(--surface-2); }
   .action-dropdown a.edit-link:hover { background: #fffbeb; color: #92400e; }
   .action-dropdown button.del-btn:hover { background: #fff5f5; color: #b91c1c; }
 
-  .action-dropdown a i,
-  .action-dropdown button.del-btn i {
-    font-size: 14px;
-    width: 16px;
-    text-align: center;
-    color: var(--text-3);
+  .action-dropdown a i, .action-dropdown button.del-btn i { font-size:14px; width:16px; text-align:center; color:var(--text-3); }
+  .action-dropdown a.profile-link i { color: var(--primary); }
+  .action-dropdown a.edit-link i    { color: #d97706; }
+  .action-dropdown button.del-btn   { color: #ef4444; }
+  .action-dropdown button.del-btn i { color: #ef4444; }
+
+  /* ─── Pagination ─── */
+  .pagination {
+    display: flex; align-items: center; justify-content: flex-end;
+    gap: 4px; margin-top: 14px; padding: 0 4px;
   }
 
-  .action-dropdown a.profile-link i { color: var(--primary); }
-  .action-dropdown a.edit-link i { color: #d97706; }
-  .action-dropdown button.del-btn i { color: #ef4444; }
-  .action-dropdown button.del-btn { color: #ef4444; }
+  .pg-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 34px; height: 34px; padding: 0 8px;
+    border-radius: var(--radius-sm); border: 1px solid var(--border);
+    background: var(--surface); color: var(--text-2);
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .pg-btn:hover { border-color: var(--primary); color: var(--primary); }
+  .pg-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .pg-btn:disabled { opacity: 0.4; cursor: default; }
+
+  /* ─── Modal ─── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(15,23,42,0.5);
+    align-items: center; justify-content: center;
+    z-index: 9999;
+    backdrop-filter: blur(2px);
+  }
+
+  .modal-overlay.show { display: flex; }
+
+  .modal-box {
+    background: var(--surface); border-radius: var(--radius-lg);
+    border: 1px solid var(--border); box-shadow: var(--shadow-lg);
+    padding: 2rem; max-width: 380px; width: 90%;
+    text-align: center;
+    animation: popIn 0.2s ease;
+  }
+
+  @keyframes popIn {
+    from { opacity:0; transform:scale(0.92) translateY(10px); }
+    to   { opacity:1; transform:scale(1) translateY(0); }
+  }
+
+  .modal-icon {
+    width: 56px; height: 56px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; margin: 0 auto 1rem;
+  }
+
+  .modal-icon.danger  { background: #fee2e2; color: #b91c1c; }
+  .modal-icon.success { background: #dcfce7; color: #15803d; }
+  .modal-icon.warn    { background: #fef3c7; color: #92400e; }
+
+  .modal-title { font-size: 16px; font-weight: 700; color: var(--text-1); margin-bottom: 8px; }
+  .modal-msg   { font-size: 13.5px; color: var(--text-2); line-height: 1.6; margin-bottom: 1.5rem; }
+
+  .modal-actions { display: flex; gap: 10px; justify-content: center; }
 
   /* ─── Empty state ─── */
-  .empty-state {
-    text-align: center;
-    padding: 4rem 1rem;
-    color: var(--text-3);
-    font-size: 15px;
-  }
+  .empty-state { text-align:center; padding:4rem 1rem; color:var(--text-3); font-size:15px; }
+  .empty-state-icon { font-size:2.5rem; margin-bottom:1rem; display:block; color:var(--border); }
 
-  .empty-state-icon {
-    font-size: 2.5rem;
-    margin-bottom: 1rem;
-    display: block;
-    color: var(--border);
+  /* ─── Print ─── */
+  @media print {
+    nav, .page-header, .filters-bar, #bulkBar,
+    .table-info button, .action-cell, .chk-col,
+    .pagination, .modal-overlay { display: none !important; }
+    .table-wrapper {
+      box-shadow: none; border: 1px solid #ccc;
+      border-radius: 0;
+      max-height: none !important;
+      overflow: visible !important;
+    }
+    .content { padding: 0; max-width: 100%; }
+    body { font-size: 12px; }
+    .badge { border: 1px solid #ccc; }
   }
 </style>
+
 <body>
 <nav th:replace="~{fragments/layout :: navbar('etudiants')}"></nav>
 <div th:replace="~{fragments/layout :: alertes}"></div>
 <span id="flash-success" th:if="${success}" th:data-msg="${success}" style="display:none"></span>
-<span id="flash-error" th:if="${error}" th:data-msg="${error}" style="display:none"></span>
+<span id="flash-error"   th:if="${error}"   th:data-msg="${error}"   style="display:none"></span>
 
 <div class="content">
 
   <!-- ── Page header ── -->
   <div class="page-header">
 
-    <!-- Excel Dropdown -->
+    <!-- Title -->
+    <div class="page-title">
+      <i class="fa-solid fa-users"></i> Gestion des Étudiants
+    </div>
+
+    <!-- Excel Dropdown — maintenant à côté des autres boutons -->
     <div class="dropdown" id="excelDropdown">
       <button class="dropdown-btn" id="excelBtn">
-        <i class="fa-solid fa-table-cells"></i> Excel Options
+        <i class="fa-solid fa-table-cells excel-icon"></i> Excel Options
         <i class="fa-solid fa-chevron-down" style="font-size:10px;margin-left:2px;color:var(--text-3)"></i>
       </button>
       <div class="dropdown-content" id="excelMenu">
@@ -491,10 +516,10 @@
           <i class="fa-solid fa-file-excel"></i> Télécharger modèle
         </a>
         <a th:href="@{/export/etudiants}" onclick="startProgress()">
-          <i class="fa-solid fa-file-arrow-down"></i> Exporter Excel
+          <i class="fa-solid fa-file-arrow-down"></i> Exporter Excel (tout)
         </a>
-        <form th:action="@{/export/import/etudiants}" method="post" enctype="multipart/form-data"
-              onsubmit="startProgress()" style="padding:0;margin:0">
+        <form th:action="@{/export/import/etudiants}" method="post"
+              enctype="multipart/form-data" onsubmit="startProgress()" style="padding:0;margin:0">
           <div class="import-row">
             <i class="fa-solid fa-file-arrow-up"></i>
             <input type="file" name="file" accept=".xlsx,.xls"/>
@@ -504,10 +529,10 @@
       </div>
     </div>
 
-    <!-- Title -->
-    <div class="page-title">
-      <i class="fa-solid fa-users"></i> Gestion des Étudiants
-    </div>
+    <!-- Print button -->
+    <button class="btn btn-blue" onclick="window.print()" style="gap:7px">
+      <i class="fa-solid fa-print"></i> Imprimer / PDF
+    </button>
 
     <!-- New student -->
     <a th:href="@{/etudiants/nouveau}" class="btn btn-primary">
@@ -518,21 +543,76 @@
   <!-- ── Progress bar ── -->
   <div id="progressBar"><div id="progress"></div></div>
 
-  <!-- ── Search ── -->
-  <form th:action="@{/etudiants}" method="get" class="search-bar">
-    <input type="text" name="search"
-           placeholder="Rechercher par nom, email, filière…"
-           th:value="${search}"/>
-    <button type="submit" class="btn btn-blue">
-      <i class="fa-solid fa-magnifying-glass"></i> Rechercher
+  <!-- ── Filters ── -->
+  <div class="filters-bar">
+    <input type="text" id="searchLive"
+           placeholder="Rechercher nom, email…"
+           oninput="applyFilters()"/>
+
+    <select id="filFilter" onchange="applyFilters()">
+      <option value="">Toutes les filières</option>
+      <option>Informatique</option>
+      <option>Gestion</option>
+      <option>Droit</option>
+      <option>Économie</option>
+    </select>
+
+    <select id="nivFilter" onchange="applyFilters()">
+      <option value="">Tous les niveaux</option>
+      <option>L1</option>
+      <option>L2</option>
+      <option>L3</option>
+      <option>M1</option>
+      <option>M2</option>
+    </select>
+
+    <select id="statFilter" onchange="applyFilters()">
+      <option value="">Tous les statuts</option>
+      <option value="actif">Actif</option>
+      <option value="inactif">Inactif</option>
+    </select>
+
+    <button class="btn btn-blue" onclick="resetFilters()">
+      <i class="fa-solid fa-filter-circle-xmark"></i> Réinitialiser
     </button>
-  </form>
+  </div>
+
+  <!-- ── Bulk action bar ── -->
+  <div id="bulkBar">
+    <span class="bulk-count" id="selCount">0</span>
+    <span>étudiant(s) sélectionné(s)</span>
+    <span class="bulk-sep">—</span>
+
+    <button class="bulk-btn bulk-btn-danger" onclick="openBulkModal('delete')">
+      <i class="fa-solid fa-trash"></i> Supprimer
+    </button>
+    <button class="bulk-btn bulk-btn-success" onclick="openBulkModal('activate')">
+      <i class="fa-solid fa-circle-check"></i> Activer
+    </button>
+    <button class="bulk-btn bulk-btn-warn" onclick="openBulkModal('deactivate')">
+      <i class="fa-solid fa-ban"></i> Désactiver
+    </button>
+    <a id="exportSelBtn" class="bulk-btn bulk-btn-excel" href="#" onclick="exportSelection(event)">
+      <i class="fa-solid fa-file-arrow-down"></i> Exporter sélection
+    </a>
+    <button class="bulk-btn bulk-btn-cancel" onclick="clearSelection()">
+      <i class="fa-solid fa-xmark"></i> Annuler sélection
+    </button>
+  </div>
+
+  <!-- ── Table info ── -->
+  <div class="table-info">
+    <span id="tableInfo" style="font-size:13px;color:var(--text-3)"></span>
+  </div>
 
   <!-- ── Table ── -->
-  <div class="table-wrapper">
-    <table>
+  <div class="table-wrapper" id="tableWrapper">
+    <table id="mainTable">
       <thead>
         <tr>
+          <th class="chk-col">
+            <input type="checkbox" id="checkAll" onchange="toggleAll(this)">
+          </th>
           <th>#</th>
           <th>Étudiant</th>
           <th>Email</th>
@@ -543,21 +623,34 @@
           <th>Actions</th>
         </tr>
       </thead>
-      <tbody>
+      <tbody id="tbody">
 
         <!-- Empty state -->
         <tr th:if="${#lists.isEmpty(etudiants)}">
-          <td colspan="8" class="empty-state">
+          <td colspan="9" class="empty-state">
             <span class="empty-state-icon"><i class="fa-solid fa-user-slash"></i></span>
             Aucun étudiant enregistré pour le moment.
           </td>
         </tr>
 
         <!-- Rows -->
-        <tr th:each="etudiant : ${etudiants}">
+        <tr th:each="etudiant : ${etudiants}"
+            th:data-id="${etudiant.idEtudiant}"
+            th:data-nom="${#strings.toLowerCase(etudiant.nomEtudiant + ' ' + etudiant.prenomEtudiant)}"
+            th:data-email="${#strings.toLowerCase(etudiant.email)}"
+            th:data-fil="${etudiant.filiere}"
+            th:data-niv="${etudiant.niveau}"
+            th:data-actif="${etudiant.actif ? 'actif' : 'inactif'}">
+
+          <!-- Checkbox -->
+          <td class="chk-col">
+            <input type="checkbox" class="row-check"
+                   th:data-id="${etudiant.idEtudiant}"
+                   onchange="toggleRow(this)">
+          </td>
 
           <!-- ID -->
-          <td th:text="${etudiant.idEtudiant}"></td>
+          <td class="id-col" th:text="${etudiant.idEtudiant}"></td>
 
           <!-- Name + avatar -->
           <td>
@@ -588,30 +681,24 @@
           <!-- Statut -->
           <td>
             <span class="badge badge-success" th:if="${etudiant.actif}">Actif</span>
-            <span class="badge badge-danger" th:unless="${etudiant.actif}">Inactif</span>
+            <span class="badge badge-danger"  th:unless="${etudiant.actif}">Inactif</span>
           </td>
 
-          <!-- ── 3-dot action menu ── -->
+          <!-- 3-dot menu -->
           <td class="action-cell">
-            <button class="dots-btn" onclick="toggleActionMenu(this, event)" aria-label="Actions">
-              ⋮
-            </button>
+            <button class="dots-btn" onclick="toggleActionMenu(this, event)">⋮</button>
             <div class="action-dropdown">
-              <!-- Profil -->
               <a class="profile-link"
                  th:href="@{/etudiants/profil/{id}(id=${etudiant.idEtudiant})}">
                 <i class="fa-solid fa-eye"></i> Voir profil
               </a>
-              <!-- Modifier -->
               <a class="edit-link"
                  th:href="@{/etudiants/modifier/{id}(id=${etudiant.idEtudiant})}">
                 <i class="fa-solid fa-pen-to-square"></i> Modifier
               </a>
-              <!-- Supprimer -->
               <button class="del-btn"
-                  th:onclick="'confirmerSuppression('
-                      + '&quot;/etudiants/supprimer/' + ${etudiant.idEtudiant} + '&quot;'
-                      + ', &quot;Supprimer cet étudiant ?&quot;)'">
+                  th:onclick="'confirmerSuppression(&quot;/etudiants/supprimer/'
+                      + ${etudiant.idEtudiant} + '&quot;, &quot;Supprimer cet étudiant ?&quot;)'">
                 <i class="fa-solid fa-trash"></i> Supprimer
               </button>
             </div>
@@ -622,48 +709,392 @@
     </table>
   </div>
 
+  <!-- ── Pagination ── -->
+  <div class="pagination" id="paginationWrap"></div>
+
 </div><!-- /content -->
 
+
+<!-- ══════════════════════════════════
+     MODAL — Actions groupées
+════════════════════════════════════ -->
+<div class="modal-overlay" id="bulkModal">
+  <div class="modal-box">
+    <div class="modal-icon" id="modalIcon"><i id="modalIconI"></i></div>
+    <div class="modal-title" id="modalTitle"></div>
+    <div class="modal-msg"   id="modalMsg"></div>
+    <div class="modal-actions">
+      <button class="btn btn-cancel" onclick="closeBulkModal()">
+        <i class="fa-solid fa-xmark"></i> Annuler
+      </button>
+      <button class="btn btn-danger-solid" id="modalConfirmBtn" onclick="executeBulkAction()">
+        <i class="fa-solid fa-check"></i> Confirmer
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════ -->
 <script>
-  /* ── Excel dropdown ── */
-  const excelBtn  = document.getElementById('excelBtn');
-  const excelMenu = document.getElementById('excelMenu');
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   1. EXCEL DROPDOWN
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+const excelBtn  = document.getElementById('excelBtn');
+const excelMenu = document.getElementById('excelMenu');
 
-  excelBtn.addEventListener('click', e => {
-    e.stopPropagation();
-    excelMenu.classList.toggle('open');
+excelBtn.addEventListener('click', e => {
+  e.stopPropagation();
+  excelMenu.classList.toggle('open');
+});
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   2. PROGRESS BAR
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function startProgress() {
+  const bar  = document.getElementById('progressBar');
+  const fill = document.getElementById('progress');
+  bar.style.display = 'block';
+  fill.style.width  = '0%';
+  let w = 0;
+  const iv = setInterval(() => {
+    if (w >= 95) clearInterval(iv);
+    else w += 4;
+    fill.style.width = w + '%';
+  }, 40);
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   3. 3-DOT ACTION MENU
+   Positionné en fixed pour s'afficher correctement
+   même quand le tableau a un overflow.
+   S'ouvre AU-DESSUS si l'espace en bas est insuffisant.
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function toggleActionMenu(btn, e) {
+  e.stopPropagation();
+  const menu   = btn.nextElementSibling;
+  const isOpen = menu.classList.contains('open');
+  closeAllMenus();
+
+  if (!isOpen) {
+    const rect       = btn.getBoundingClientRect();
+    const menuHeight = 130; // hauteur approximative du menu (3 items)
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const menuWidth  = 175;
+
+    // Calcul horizontal : évite de déborder à droite
+    let left = rect.right - menuWidth;
+    if (left < 8) left = rect.left;
+
+    if (spaceBelow < menuHeight + 10) {
+      // Ouvre vers le HAUT
+      menu.style.top    = (rect.top - menuHeight - 4) + 'px';
+    } else {
+      // Ouvre vers le BAS
+      menu.style.top    = (rect.bottom + 4) + 'px';
+    }
+
+    menu.style.left = left + 'px';
+    menu.classList.add('open');
+  }
+}
+
+function closeAllMenus() {
+  document.querySelectorAll('.action-dropdown.open').forEach(m => m.classList.remove('open'));
+  excelMenu.classList.remove('open');
+}
+
+document.addEventListener('click', closeAllMenus);
+
+// Repositionner les menus ouverts lors du scroll du tableau
+document.getElementById('tableWrapper').addEventListener('scroll', closeAllMenus);
+window.addEventListener('scroll', closeAllMenus);
+window.addEventListener('resize', closeAllMenus);
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   4. SÉLECTION MULTIPLE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+let selectedIds = new Set();
+
+function toggleRow(cb) {
+  const id = cb.dataset.id;
+  if (cb.checked) selectedIds.add(id);
+  else            selectedIds.delete(id);
+  cb.closest('tr').classList.toggle('row-selected', cb.checked);
+  syncCheckAll();
+  updateBulkBar();
+}
+
+function toggleAll(cb) {
+  const visibleRows = getVisibleRows();
+  visibleRows.forEach(tr => {
+    const chk = tr.querySelector('.row-check');
+    if (!chk) return;
+    chk.checked = cb.checked;
+    const id = chk.dataset.id;
+    if (cb.checked) selectedIds.add(id);
+    else            selectedIds.delete(id);
+    tr.classList.toggle('row-selected', cb.checked);
+  });
+  updateBulkBar();
+}
+
+function syncCheckAll() {
+  const visible = getVisibleRows();
+  const all  = visible.every(tr => { const chk = tr.querySelector('.row-check'); return chk && chk.checked; });
+  const some = visible.some(tr  => { const chk = tr.querySelector('.row-check'); return chk && chk.checked; });
+  const ca = document.getElementById('checkAll');
+  ca.checked       = all && visible.length > 0;
+  ca.indeterminate = !all && some;
+}
+
+function clearSelection() {
+  selectedIds.clear();
+  document.querySelectorAll('.row-check').forEach(cb => {
+    cb.checked = false;
+    cb.closest('tr').classList.remove('row-selected');
+  });
+  document.getElementById('checkAll').checked       = false;
+  document.getElementById('checkAll').indeterminate = false;
+  updateBulkBar();
+}
+
+function updateBulkBar() {
+  const n   = selectedIds.size;
+  const bar = document.getElementById('bulkBar');
+  document.getElementById('selCount').textContent = n;
+  bar.classList.toggle('show', n > 0);
+}
+
+function getVisibleRows() {
+  return Array.from(document.querySelectorAll('#tbody tr[data-id]'))
+    .filter(tr => tr.style.display !== 'none');
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   5. FILTRES EN TEMPS RÉEL
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function applyFilters() {
+  const search = document.getElementById('searchLive').value.toLowerCase().trim();
+  const fil    = document.getElementById('filFilter').value;
+  const niv    = document.getElementById('nivFilter').value;
+  const stat   = document.getElementById('statFilter').value;
+
+  let visible = 0;
+  const rows  = document.querySelectorAll('#tbody tr[data-id]');
+
+  rows.forEach(tr => {
+    const nom   = tr.dataset.nom   || '';
+    const email = tr.dataset.email || '';
+    const filR  = tr.dataset.fil   || '';
+    const nivR  = tr.dataset.niv   || '';
+    const actif = tr.dataset.actif || '';
+
+    const okSearch = !search || nom.includes(search) || email.includes(search);
+    const okFil    = !fil    || filR === fil;
+    const okNiv    = !niv    || nivR === niv;
+    const okStat   = !stat   || actif === stat;
+
+    const show = okSearch && okFil && okNiv && okStat;
+    tr.style.display = show ? '' : 'none';
+    if (show) visible++;
   });
 
-  /* ── Progress bar ── */
-  function startProgress() {
-    const bar = document.getElementById('progressBar');
-    const fill = document.getElementById('progress');
-    bar.style.display = 'block';
-    fill.style.width = '0%';
-    let w = 0;
-    const iv = setInterval(() => {
-      if (w >= 95) clearInterval(iv);
-      else w += 4;
-      fill.style.width = w + '%';
-    }, 40);
-  }
+  updateTableInfo(visible, rows.length);
+  currentPage = 1;
+  renderPagination(visible);
+  syncCheckAll();
 
-  /* ── 3-dot action menus ── */
-  function toggleActionMenu(btn, e) {
-    e.stopPropagation();
-    const menu = btn.nextElementSibling;
-    const isOpen = menu.classList.contains('open');
-    // close all
-    document.querySelectorAll('.action-dropdown.open').forEach(m => m.classList.remove('open'));
-    excelMenu.classList.remove('open');
-    if (!isOpen) menu.classList.add('open');
-  }
-
-  /* ── Close all dropdowns on outside click ── */
-  document.addEventListener('click', () => {
-    document.querySelectorAll('.action-dropdown.open').forEach(m => m.classList.remove('open'));
-    excelMenu.classList.remove('open');
+  rows.forEach(tr => {
+    if (tr.style.display === 'none') {
+      const chk = tr.querySelector('.row-check');
+      if (chk && chk.checked) {
+        chk.checked = false;
+        selectedIds.delete(chk.dataset.id);
+        tr.classList.remove('row-selected');
+      }
+    }
   });
+  updateBulkBar();
+}
+
+function resetFilters() {
+  document.getElementById('searchLive').value = '';
+  document.getElementById('filFilter').value  = '';
+  document.getElementById('nivFilter').value  = '';
+  document.getElementById('statFilter').value = '';
+  applyFilters();
+}
+
+function updateTableInfo(visible, total) {
+  const el = document.getElementById('tableInfo');
+  if (visible === total) {
+    el.textContent = total + ' étudiant(s) au total';
+  } else {
+    el.textContent = visible + ' résultat(s) sur ' + total;
+  }
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   6. PAGINATION CÔTÉ CLIENT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+const PER_PAGE = 10;
+let   currentPage = 1;
+
+function initPagination() {
+  const total = document.querySelectorAll('#tbody tr[data-id]').length;
+  updateTableInfo(total, total);
+  renderPagination(total);
+  showPage(1);
+}
+
+function renderPagination(visibleCount) {
+  const wrap  = document.getElementById('paginationWrap');
+  const total = Math.ceil(visibleCount / PER_PAGE);
+  if (total <= 1) { wrap.innerHTML = ''; return; }
+
+  let html = `<button class="pg-btn" onclick="changePage(${currentPage-1})" ${currentPage===1?'disabled':''}>
+    <i class="fa-solid fa-chevron-left"></i></button>`;
+
+  for (let i = 1; i <= total; i++) {
+    if (i === 1 || i === total || (i >= currentPage-1 && i <= currentPage+1)) {
+      html += `<button class="pg-btn${i===currentPage?' active':''}" onclick="changePage(${i})">${i}</button>`;
+    } else if (i === currentPage-2 || i === currentPage+2) {
+      html += `<span style="color:var(--text-3);padding:0 4px">…</span>`;
+    }
+  }
+
+  html += `<button class="pg-btn" onclick="changePage(${currentPage+1})" ${currentPage===total?'disabled':''}>
+    <i class="fa-solid fa-chevron-right"></i></button>`;
+
+  wrap.innerHTML = html;
+}
+
+function changePage(page) {
+  currentPage = page;
+  showPage(page);
+  const visible = getVisibleRows().length;
+  renderPagination(visible);
+  // Remonter en haut du tableau lors du changement de page
+  document.getElementById('tableWrapper').scrollTop = 0;
+}
+
+function showPage(page) {
+  const rows  = getVisibleRows();
+  const start = (page - 1) * PER_PAGE;
+  rows.forEach((tr, i) => {
+    tr.style.display = (i >= start && i < start + PER_PAGE) ? '' : 'none';
+  });
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   7. MODAL ACTIONS GROUPÉES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+let pendingBulkAction = null;
+
+const BULK_CONFIG = {
+  delete: {
+    iconClass: 'danger',
+    iconName:  'fa-trash',
+    title:     'Confirmer la suppression',
+    getMsg:    n => `Vous êtes sur le point de supprimer ${n} étudiant(s) sélectionné(s).\nCette action est irréversible.`,
+    btnText:   'Supprimer',
+    url:       ids => `/etudiants/supprimer-multiple?ids=${ids}`,
+  },
+  activate: {
+    iconClass: 'success',
+    iconName:  'fa-circle-check',
+    title:     'Confirmer l\'activation',
+    getMsg:    n => `Activer les ${n} étudiant(s) sélectionné(s) ?`,
+    btnText:   'Activer',
+    btnStyle:  'background:#22c55e',
+    url:       ids => `/etudiants/statut-multiple?ids=${ids}&actif=true`,
+  },
+  deactivate: {
+    iconClass: 'warn',
+    iconName:  'fa-ban',
+    title:     'Confirmer la désactivation',
+    getMsg:    n => `Désactiver les ${n} étudiant(s) sélectionné(s) ?`,
+    btnText:   'Désactiver',
+    btnStyle:  'background:#f59e0b',
+    url:       ids => `/etudiants/statut-multiple?ids=${ids}&actif=false`,
+  },
+};
+
+function openBulkModal(action) {
+  if (selectedIds.size === 0) return;
+  pendingBulkAction = action;
+  const cfg = BULK_CONFIG[action];
+  const n   = selectedIds.size;
+
+  document.getElementById('modalIcon').className = 'modal-icon ' + cfg.iconClass;
+  document.getElementById('modalIconI').className = 'fa-solid ' + cfg.iconName;
+  document.getElementById('modalTitle').textContent = cfg.title;
+  document.getElementById('modalMsg').textContent   = cfg.getMsg(n);
+
+  const btn = document.getElementById('modalConfirmBtn');
+  btn.innerHTML = `<i class="fa-solid fa-check"></i> ${cfg.btnText}`;
+  btn.style.cssText = cfg.btnStyle || 'background:#ef4444';
+
+  document.getElementById('bulkModal').classList.add('show');
+}
+
+function closeBulkModal() {
+  document.getElementById('bulkModal').classList.remove('show');
+  pendingBulkAction = null;
+}
+
+function executeBulkAction() {
+  if (!pendingBulkAction) return;
+  const ids = [...selectedIds].join(',');
+  const url = BULK_CONFIG[pendingBulkAction].url(ids);
+  startProgress();
+  window.location.href = url;
+}
+
+document.getElementById('bulkModal').addEventListener('click', function(e) {
+  if (e.target === this) closeBulkModal();
+});
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   8. EXPORT SÉLECTION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function exportSelection(e) {
+  e.preventDefault();
+  if (selectedIds.size === 0) return;
+  const ids = [...selectedIds].join(',');
+  startProgress();
+  window.location.href = `/export/etudiants?ids=${ids}`;
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   9. SUPPRESSION UNITAIRE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function confirmerSuppression(url, message) {
+  selectedIds.clear();
+  pendingBulkAction = 'delete';
+
+  document.getElementById('modalIcon').className   = 'modal-icon danger';
+  document.getElementById('modalIconI').className  = 'fa-solid fa-trash';
+  document.getElementById('modalTitle').textContent = 'Confirmer la suppression';
+  document.getElementById('modalMsg').textContent   = message;
+
+  const btn = document.getElementById('modalConfirmBtn');
+  btn.innerHTML   = '<i class="fa-solid fa-trash"></i> Supprimer';
+  btn.style.cssText = 'background:#ef4444';
+  btn.onclick     = () => { startProgress(); window.location.href = url; };
+
+  document.getElementById('bulkModal').classList.add('show');
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   10. INIT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+document.addEventListener('DOMContentLoaded', () => {
+  initPagination();
+});
 </script>
 </body>
 </html>

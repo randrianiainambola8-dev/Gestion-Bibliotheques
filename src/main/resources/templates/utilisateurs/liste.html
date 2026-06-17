@@ -1,87 +1,621 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Utilisateurs')}"></head>
+<style>
+  /* ─── Import font ─── */
+  @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+  /* ─── Variables ─── */
+  :root {
+    --primary:        #1e3a5f;
+    --primary-mid:    #2a5298;
+    --primary-light:  #e8f0fe;
+    --accent:         #3b82f6;
+    --accent-glow:    rgba(59,130,246,0.18);
+    --surface:        #ffffff;
+    --surface-2:      #f8fafc;
+    --surface-3:      #f1f5f9;
+    --border:         #e2e8f0;
+    --border-soft:    #f0f4f8;
+    --text-1:         #0f172a;
+    --text-2:         #475569;
+    --text-3:         #94a3b8;
+    --radius-sm:      6px;
+    --radius-md:      10px;
+    --radius-lg:      14px;
+    --radius-xl:      20px;
+    --shadow-xs:      0 1px 2px rgba(0,0,0,0.04);
+    --shadow-sm:      0 1px 4px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md:      0 4px 20px rgba(0,0,0,0.07), 0 1px 4px rgba(0,0,0,0.04);
+    --shadow-lg:      0 12px 36px rgba(0,0,0,0.10), 0 3px 10px rgba(0,0,0,0.05);
+    --shadow-accent:  0 4px 18px rgba(59,130,246,0.25);
+    --font:           'Plus Jakarta Sans', sans-serif;
+  }
+
+  /* ─── Override body font si layout global n'en a pas ─── */
+  body { font-family: var(--font); }
+
+  /* ─── Layout ─── */
+  .content {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2.25rem 1.5rem 3rem;
+  }
+
+  /* ─── Page header ─── */
+  .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .header-left { display: flex; flex-direction: column; gap: 3px; }
+
+  .page-eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .page-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--text-1);
+    letter-spacing: -.03em;
+    line-height: 1.1;
+  }
+
+  .page-title .title-icon {
+    width: 42px; height: 42px;
+    border-radius: var(--radius-md);
+    background: linear-gradient(135deg, var(--primary), var(--primary-mid));
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 17px;
+    box-shadow: var(--shadow-accent);
+    flex-shrink: 0;
+  }
+
+  /* ─── Button ─── */
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    background: linear-gradient(135deg, var(--primary-mid), var(--accent));
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-md);
+    font-family: var(--font);
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    box-shadow: var(--shadow-accent);
+    transition: opacity .18s, transform .18s, box-shadow .18s;
+    white-space: nowrap;
+  }
+
+  .btn-primary:hover {
+    opacity: .92;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 22px rgba(59,130,246,.35);
+  }
+
+  /* ─── Stats row ─── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: 1.75rem;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 14px 18px;
+    box-shadow: var(--shadow-xs);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    transition: box-shadow .18s;
+  }
+
+  .stat-card:hover { box-shadow: var(--shadow-sm); }
+
+  .stat-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--text-3);
+  }
+
+  .stat-value {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--text-1);
+    letter-spacing: -.03em;
+    line-height: 1;
+  }
+
+  .stat-value.accent  { color: var(--accent); }
+  .stat-value.success { color: #16a34a; }
+  .stat-value.warning { color: #d97706; }
+
+  /* ─── Search bar ─── */
+  .search-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 1rem;
+  }
+
+  .search-field {
+    flex: 1;
+    position: relative;
+    max-width: 340px;
+  }
+
+  .search-field i {
+    position: absolute;
+    left: 13px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-3);
+    font-size: 13px;
+    pointer-events: none;
+  }
+
+  .search-field input {
+    width: 100%;
+    padding: 9px 14px 9px 36px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    font-family: var(--font);
+    font-size: 13.5px;
+    color: var(--text-1);
+    background: var(--surface);
+    box-shadow: var(--shadow-xs);
+    outline: none;
+    transition: border-color .18s, box-shadow .18s;
+  }
+
+  .search-field input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-glow);
+  }
+
+  .search-field input::placeholder { color: var(--text-3); }
+
+  .table-count {
+    margin-left: auto;
+    font-size: 12.5px;
+    color: var(--text-3);
+    font-weight: 500;
+  }
+
+  /* ─── Table card ─── */
+  .table-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+  }
+
+  table { width: 100%; border-collapse: collapse; }
+
+  /* Head */
+  thead { background: var(--surface-3); }
+
+  thead tr {
+    border-bottom: 1px solid var(--border);
+  }
+
+  thead th {
+    padding: 12px 20px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-3);
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    white-space: nowrap;
+  }
+
+  thead th:last-child { text-align: right; padding-right: 24px; }
+
+  /* Body */
+  tbody tr {
+    border-bottom: 1px solid var(--border-soft);
+    transition: background .13s;
+  }
+
+  tbody tr:last-child { border-bottom: none; }
+
+  tbody tr:hover { background: #f8fbff; }
+
+  tbody td {
+    padding: 15px 20px;
+    font-size: 13.5px;
+    color: var(--text-1);
+    vertical-align: middle;
+  }
+
+  tbody td:last-child { text-align: right; padding-right: 20px; }
+
+  /* ID column */
+  .col-id {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-3);
+    font-variant-numeric: tabular-nums;
+    width: 48px;
+  }
+
+  /* ─── User cell ─── */
+  .user-cell {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .avatar {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--primary-mid));
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 14px; font-weight: 800;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(30,58,95,0.22);
+    letter-spacing: -.02em;
+    transition: transform .18s, box-shadow .18s;
+  }
+
+  tbody tr:hover .avatar {
+    transform: scale(1.06);
+    box-shadow: 0 4px 12px rgba(30,58,95,0.28);
+  }
+
+  .user-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-1);
+    letter-spacing: -.01em;
+  }
+
+  /* ─── Badges ─── */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 11px;
+    border-radius: 99px;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: .01em;
+    white-space: nowrap;
+  }
+
+  .badge-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* Rôles */
+  .badge-admin {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+  }
+  .badge-admin .badge-dot { background: #3b82f6; }
+
+  .badge-biblio {
+    background: #fefce8;
+    color: #92400e;
+    border: 1px solid #fde68a;
+  }
+  .badge-biblio .badge-dot { background: #f59e0b; }
+
+  /* Statuts */
+  .badge-success {
+    background: #f0fdf4;
+    color: #15803d;
+    border: 1px solid #bbf7d0;
+  }
+  .badge-success .badge-dot { background: #22c55e; }
+
+  .badge-danger {
+    background: #fff1f2;
+    color: #9f1239;
+    border: 1px solid #fecdd3;
+  }
+  .badge-danger .badge-dot { background: #f43f5e; }
+
+  /* ─── Action buttons ─── */
+  .actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+
+  .action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: var(--radius-sm);
+    font-family: var(--font);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    border: 1px solid transparent;
+    transition: all .15s;
+    white-space: nowrap;
+  }
+
+  .action-btn-edit {
+    background: #fffbeb;
+    color: #b45309;
+    border-color: #fde68a;
+  }
+  .action-btn-edit:hover { background: #fef3c7; border-color: #fcd34d; }
+
+  .action-btn-delete {
+    background: #fff1f2;
+    color: #be123c;
+    border-color: #fecdd3;
+  }
+  .action-btn-delete:hover { background: #ffe4e6; border-color: #fda4af; }
+
+  .action-btn-key {
+    background: var(--surface-3);
+    color: var(--text-2);
+    border-color: var(--border);
+    padding: 6px 10px;
+  }
+  .action-btn-key:hover { background: var(--primary-light); color: var(--accent); border-color: #bfdbfe; }
+
+  /* ─── Empty state ─── */
+  .empty-state {
+    text-align: center;
+    padding: 4rem 1rem;
+    color: var(--text-3);
+  }
+
+  .empty-icon {
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    background: var(--surface-3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; color: var(--border);
+    margin: 0 auto 1rem;
+  }
+
+  .empty-title { font-size: 15px; font-weight: 700; color: var(--text-2); margin-bottom: 4px; }
+  .empty-sub   { font-size: 13px; }
+
+  /* ─── Divider line in table ─── */
+  .table-footer {
+    padding: 12px 20px;
+    background: var(--surface-3);
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    font-size: 12px;
+    color: var(--text-3);
+    gap: 6px;
+  }
+
+  .table-footer i { font-size: 11px; }
+</style>
+
 <body>
 <nav th:replace="~{fragments/layout :: navbar('utilisateurs')}"></nav>
 <div th:replace="~{fragments/layout :: alertes}"></div>
 <span id="flash-success" th:if="${success}" th:data-msg="${success}" style="display:none"></span>
-<span id="flash-error" th:if="${error}" th:data-msg="${error}" style="display:none"></span>
+<span id="flash-error"   th:if="${error}"   th:data-msg="${error}"   style="display:none"></span>
 
 <div class="content">
-    <div class="page-header">
-        <div class="page-title"> <i class="fa-solid fa-user-shield"></i> Gestion des Utilisateurs</div>
-        <a th:href="@{/utilisateurs/nouveau}" class="btn btn-primary">
-            + Nouvel utilisateur
-        </a>
-    </div>
 
-    <div class="table-wrapper">
-        <table>
-            <thead>
-                <tr>
-                    <th>#</th>
-                    <th>Nom d'utilisateur</th>
-                    <th>Rôle</th>
-                    <th>Statut</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr th:if="${#lists.isEmpty(utilisateurs)}">
-                    <td colspan="5" class="empty-state">
-                        Aucun utilisateur enregistré.
-                    </td>
-                </tr>
-                <tr th:each="utilisateur : ${utilisateurs}">
-                    <td th:text="${utilisateur.id}"></td>
-                    <td>
-                        <div style="display:flex;align-items:center;gap:10px">
-                            <div style="width:36px;height:36px;border-radius:50%;
-                                        background:#1e3a5f;display:flex;
-                                        align-items:center;justify-content:center;
-                                        color:white;font-size:14px;font-weight:700"
-                                 th:text="${#strings.substring(utilisateur.username,0,1).toUpperCase()}">
-                            </div>
-                            <span th:text="${utilisateur.username}"></span>
-                        </div>
-                    </td>
-                    <td>
-                        <span class="badge badge-info"
-                              th:if="${utilisateur.role == 'ROLE_ADMIN'}">
-                            Admin
-                        </span>
-                        <span class="badge badge-warning"
-                              th:if="${utilisateur.role == 'ROLE_BIBLIOTHECAIRE'}">
-                            Bibliothécaire
-                        </span>
-                    </td>
-                    <td>
-                        <span class="badge badge-success"
-                              th:if="${utilisateur.actif}">Actif</span>
-                        <span class="badge badge-danger"
-                              th:unless="${utilisateur.actif}">Inactif</span>
-                    </td>
-                    <td>
-                        <div class="actions">
-                            <a th:href="@{/utilisateurs/modifier/{id}(id=${utilisateur.id})}"
-                               class="btn btn-warning btn-sm">Modifier</a>
-                            <button class="btn btn-danger btn-sm"
-                                th:onclick="'confirmerSuppression('
-                                    + '&quot;/utilisateurs/supprimer/' + ${utilisateur.id} + '&quot;'
-                                    + ', &quot;Supprimer cet utilisateur ?&quot;)'">
-                                Supprimer
-                            </button>
-                            <a th:href="@{/utilisateurs/reset-password/{id}(id=${utilisateur.id})}"
-                                class="btn btn-secondary btn-sm"
-                                title="Réinitialiser le mot de passe">
-                                 <i class="fa-solid fa-key"></i>
-                            </a>
-                        </div>
-                    </td>
-                </tr>
-            </tbody>
-        </table>
+  <!-- ── Page Header ── -->
+  <div class="page-header">
+    <div class="header-left">
+      <span class="page-eyebrow">Administration</span>
+      <div class="page-title">
+        <div class="title-icon"><i class="fa-solid fa-user-shield"></i></div>
+        Gestion des Utilisateurs
+      </div>
     </div>
-</div>
+    <a th:href="@{/utilisateurs/nouveau}" class="btn-primary">
+      <i class="fa-solid fa-plus"></i> Nouvel utilisateur
+    </a>
+  </div>
+
+  <!-- ── Stats cards ── -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <span class="stat-label">Total</span>
+      <span class="stat-value accent"
+            th:text="${#lists.size(utilisateurs)}">0</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Actifs</span>
+      <span class="stat-value success"
+            th:text="${#lists.size(utilisateurs.?[actif == true])}">0</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Inactifs</span>
+      <span class="stat-value warning"
+            th:text="${#lists.size(utilisateurs.?[actif == false])}">0</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Admins</span>
+      <span class="stat-value"
+            th:text="${#lists.size(utilisateurs.?[role == 'ROLE_ADMIN'])}">0</span>
+    </div>
+  </div>
+
+  <!-- ── Search + count ── -->
+  <div class="search-wrap">
+    <div class="search-field">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" id="searchInput"
+             placeholder="Rechercher un utilisateur…"
+             oninput="filterTable()"/>
+    </div>
+    <span class="table-count" id="tableCount"></span>
+  </div>
+
+  <!-- ── Table card ── -->
+  <div class="table-card">
+    <table id="mainTable">
+      <thead>
+        <tr>
+          <th style="width:48px">#</th>
+          <th>Utilisateur</th>
+          <th>Rôle</th>
+          <th>Statut</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="tbody">
+
+        <!-- Empty state -->
+        <tr th:if="${#lists.isEmpty(utilisateurs)}" class="no-filter-hide">
+          <td colspan="5">
+            <div class="empty-state">
+              <div class="empty-icon"><i class="fa-solid fa-users-slash"></i></div>
+              <div class="empty-title">Aucun utilisateur enregistré</div>
+              <div class="empty-sub">Cliquez sur « Nouvel utilisateur » pour commencer.</div>
+            </div>
+          </td>
+        </tr>
+
+        <!-- Rows -->
+        <tr th:each="utilisateur : ${utilisateurs}"
+            th:data-search="${#strings.toLowerCase(utilisateur.username)}">
+
+          <!-- ID -->
+          <td class="col-id" th:text="${utilisateur.id}"></td>
+
+          <!-- Nom d'utilisateur + avatar -->
+          <td>
+            <div class="user-cell">
+              <div class="avatar"
+                   th:text="${#strings.substring(utilisateur.username,0,1).toUpperCase()}">
+              </div>
+              <span class="user-name" th:text="${utilisateur.username}"></span>
+            </div>
+          </td>
+
+          <!-- Rôle -->
+          <td>
+            <span class="badge badge-admin"
+                  th:if="${utilisateur.role == 'ROLE_ADMIN'}">
+              <span class="badge-dot"></span> Admin
+            </span>
+            <span class="badge badge-biblio"
+                  th:if="${utilisateur.role == 'ROLE_BIBLIOTHECAIRE'}">
+              <span class="badge-dot"></span> Bibliothécaire
+            </span>
+          </td>
+
+          <!-- Statut -->
+          <td>
+            <span class="badge badge-success" th:if="${utilisateur.actif}">
+              <span class="badge-dot"></span> Actif
+            </span>
+            <span class="badge badge-danger" th:unless="${utilisateur.actif}">
+              <span class="badge-dot"></span> Inactif
+            </span>
+          </td>
+
+          <!-- Actions -->
+          <td>
+            <div class="actions">
+              <!-- Modifier -->
+              <a th:href="@{/utilisateurs/modifier/{id}(id=${utilisateur.id})}"
+                 class="action-btn action-btn-edit">
+                <i class="fa-solid fa-pen-to-square"></i> Modifier
+              </a>
+
+              <!-- Supprimer -->
+              <button class="action-btn action-btn-delete"
+                  th:onclick="'confirmerSuppression('
+                      + '&quot;/utilisateurs/supprimer/' + ${utilisateur.id} + '&quot;'
+                      + ', &quot;Supprimer cet utilisateur ?&quot;)'">
+                <i class="fa-solid fa-trash"></i> Supprimer
+              </button>
+
+              <!-- Reset mot de passe -->
+              <a th:href="@{/utilisateurs/reset-password/{id}(id=${utilisateur.id})}"
+                 class="action-btn action-btn-key"
+                 title="Réinitialiser le mot de passe">
+                <i class="fa-solid fa-key"></i>
+              </a>
+            </div>
+          </td>
+        </tr>
+
+      </tbody>
+    </table>
+
+    <!-- Table footer -->
+    <div class="table-footer">
+      <i class="fa-solid fa-circle-info"></i>
+      <span id="footerInfo"></span>
+    </div>
+  </div>
+
+</div><!-- /content -->
+
+<script>
+  /* ── Filtre live ── */
+  function filterTable() {
+    const q    = document.getElementById('searchInput').value.toLowerCase().trim();
+    const rows = document.querySelectorAll('#tbody tr[data-search]');
+    let visible = 0;
+
+    rows.forEach(tr => {
+      const match = !q || tr.dataset.search.includes(q);
+      tr.style.display = match ? '' : 'none';
+      if (match) visible++;
+    });
+
+    updateCount(visible, rows.length);
+  }
+
+  function updateCount(visible, total) {
+    const countEl  = document.getElementById('tableCount');
+    const footerEl = document.getElementById('footerInfo');
+    if (visible === total) {
+      countEl.textContent  = total + ' utilisateur(s)';
+      footerEl.textContent = total + ' utilisateur(s) au total';
+    } else {
+      countEl.textContent  = visible + ' / ' + total + ' résultat(s)';
+      footerEl.textContent = visible + ' résultat(s) sur ' + total;
+    }
+  }
+
+  /* ── Init count ── */
+  document.addEventListener('DOMContentLoaded', () => {
+    const total = document.querySelectorAll('#tbody tr[data-search]').length;
+    updateCount(total, total);
+  });
+</script>
 </body>
 </html>

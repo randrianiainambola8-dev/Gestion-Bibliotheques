@@ -7,40 +7,40 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
 
 <div class="content">
+
+    <!-- ═══════════════════ EN-TÊTE ═══════════════════ -->
     <div class="page-header">
         <div class="page-title">
-        <i class="fa-solid fa-chart-line"></i> Rapports et Statistiques
+            <i class="fa-solid fa-chart-line"></i> Rapports et Statistiques
         </div>
     </div>
 
+    <!-- ═══════════════════ VUE GÉNÉRALE ═══════════════════ -->
     <div class="section-title">Vue générale</div>
     <div class="stats-grid" style="margin-top:16px">
-    <div class="stat-card">
-        <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
-        <div class="stat-value blue" th:text="${stats.totalEtudiants}">0</div>
-        <div class="stat-label">Total étudiants</div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
+            <div class="stat-value blue" th:text="${stats.totalEtudiants}">0</div>
+            <div class="stat-label">Total étudiants</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fa-solid fa-user-check"></i></div>
+            <div class="stat-value success" th:text="${stats.etudiantsActifs}">0</div>
+            <div class="stat-label">Étudiants actifs</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fa-solid fa-book"></i></div>
+            <div class="stat-value blue" th:text="${stats.totalLivres}">0</div>
+            <div class="stat-label">Total livres</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fa-solid fa-book-open"></i></div>
+            <div class="stat-value success" th:text="${stats.livresDisponibles}">0</div>
+            <div class="stat-label">Livres disponibles</div>
+        </div>
     </div>
 
-    <div class="stat-card">
-        <div class="stat-icon"><i class="fa-solid fa-user-check"></i></div>
-        <div class="stat-value success" th:text="${stats.etudiantsActifs}">0</div>
-        <div class="stat-label">Étudiants actifs</div>
-    </div>
-
-    <div class="stat-card">
-        <div class="stat-icon"><i class="fa-solid fa-book"></i></div>
-        <div class="stat-value blue" th:text="${stats.totalLivres}">0</div>
-        <div class="stat-label">Total livres</div>
-    </div>
-
-    <div class="stat-card">
-        <div class="stat-icon"><i class="fa-solid fa-book-open"></i></div>
-        <div class="stat-value success" th:text="${stats.livresDisponibles}">0</div>
-        <div class="stat-label">Livres disponibles</div>
-    </div>
-        
-    </div>
-
+    <!-- ═══════════════════ EMPRUNTS ═══════════════════ -->
     <div class="section-title">Statistiques des emprunts</div>
     <div class="stats-grid" style="margin-top:16px">
         <div class="stat-card">
@@ -65,6 +65,7 @@
         </div>
     </div>
 
+    <!-- ═══════════════════ RÉSERVATIONS ═══════════════════ -->
     <div class="section-title">Statistiques des réservations</div>
     <div class="stats-grid-3" style="margin-top:16px">
         <div class="stat-card">
@@ -84,9 +85,36 @@
         </div>
     </div>
 
-    <!-- Graphiques -->
+    <!-- ═══════════════════ HIGHLIGHTS ANNUELS ═══════════════════ -->
+    <div class="section-title">
+        Activité <span th:text="${stats.anneeEnCours}">2025</span> — Points clés
+    </div>
+    <div class="stats-grid-3" style="margin-top:16px">
+        <div class="stat-card" style="border-left:4px solid #3b82f6">
+            <div class="stat-icon"><i class="fa-solid fa-calendar-days"></i></div>
+            <div class="stat-value blue" th:text="${stats.totalEmpruntsAnnee}">0</div>
+            <div class="stat-label">Emprunts cette année</div>
+        </div>
+        <div class="stat-card" style="border-left:4px solid #f59e0b">
+            <div class="stat-icon"><i class="fa-solid fa-chart-simple"></i></div>
+            <div class="stat-value warning" th:text="${stats.moyenneMensuelle}">0</div>
+            <div class="stat-label">Moyenne mensuelle</div>
+        </div>
+        <div class="stat-card" style="border-left:4px solid #22c55e">
+            <div class="stat-icon"><i class="fa-solid fa-fire"></i></div>
+            <div class="stat-value success">
+                <span th:text="${stats.moisPicLabel}">—</span>
+                <span style="font-size:14px;font-weight:400;color:#6b7280">
+                    (<span th:text="${stats.empruntsMoisPic}">0</span>)
+                </span>
+            </div>
+            <div class="stat-label">Mois le plus actif</div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════ GRAPHIQUES ═══════════════════ -->
     <div class="section-title">Graphiques</div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:16px;margin-bottom:32px">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:16px">
         <div class="card">
             <div style="font-size:14px;font-weight:600;color:#1a1a2e;margin-bottom:16px">
                 Statut des emprunts
@@ -101,80 +129,40 @@
         </div>
     </div>
 
-    <!-- Emprunts en retard -->
-    <div class="section-title">Détail des emprunts en retard</div>
-    <div class="table-wrapper" style="margin-top:16px;margin-bottom:32px">
-        <table>
-            <thead>
-                <tr>
-                    <th>Étudiant</th>
-                    <th>Email</th>
-                    <th>Livre</th>
-                    <th>Date prévue</th>
-                    <th>Jours retard</th>
-                    <th>Statut</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr th:if="${#lists.isEmpty(empruntsEnRetard)}">
-                    <td colspan="6" class="empty-state">Aucun emprunt en retard.</td>
-                </tr>
-                <tr th:each="emprunt : ${empruntsEnRetard}">
-                    <td th:text="${emprunt.etudiant.nomEtudiant + ' ' + emprunt.etudiant.prenomEtudiant}"></td>
-                    <td th:text="${emprunt.etudiant.email}"></td>
-                    <td th:text="${emprunt.livre.titre}"></td>
-                    <td th:text="${emprunt.datePrevue}"></td>
-                    <td style="color:#ef4444;font-weight:600"
-                        th:text="${emprunt.jourRetard + ' j'}"></td>
-                    <td><span class="badge badge-danger">En retard</span></td>
-                </tr>
-            </tbody>
-        </table>
+    <!-- ─── Graphique mensuel (pleine largeur) ─────────────────────── -->
+    <div style="margin-top:24px;margin-bottom:32px">
+        <div class="card">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+                <div style="font-size:14px;font-weight:600;color:#1a1a2e">
+                    <i class="fa-solid fa-chart-area" style="color:#3b82f6;margin-right:6px"></i>
+                    Évolution mensuelle des emprunts —
+                    <span th:text="${stats.anneeEnCours}">2025</span>
+                </div>
+                <div style="font-size:12px;color:#6b7280">
+                    Total : <strong th:text="${stats.totalEmpruntsAnnee}">0</strong> emprunt(s)
+                    &nbsp;|&nbsp; Moy. : <strong th:text="${stats.moyenneMensuelle}">0</strong>/mois
+                </div>
+            </div>
+            <canvas id="chartMensuel" height="80"></canvas>
+        </div>
     </div>
 
-    <!-- Stock livres -->
-    <div class="section-title">Stock des livres</div>
-    <div class="table-wrapper" style="margin-top:16px">
-        <table>
-            <thead>
-                <tr>
-                    <th>Titre</th>
-                    <th>Auteur</th>
-                    <th>Catégorie</th>
-                    <th>Total</th>
-                    <th>Disponible</th>
-                    <th>Emprunté</th>
-                    <th>Statut</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr th:each="livre : ${tousLivres}">
-                    <td th:text="${livre.titre}"></td>
-                    <td th:text="${livre.auteur}"></td>
-                    <td th:text="${livre.categorie}"></td>
-                    <td th:text="${livre.qteTotal}"></td>
-                    <td th:text="${livre.qteDisponible}"></td>
-                    <td th:text="${livre.qteTotal - livre.qteDisponible}"></td>
-                    <td>
-                        <span class="badge badge-success"
-                              th:if="${livre.qteDisponible > 0}">Disponible</span>
-                        <span class="badge badge-danger"
-                              th:unless="${livre.qteDisponible > 0}">Épuisé</span>
-                    </td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
-</div>
+</div><!-- fin .content -->
 
-    <script th:inline="javascript">
-    const enCours = [[${stats.empruntsEnCours}]];
-    const enRetard = [[${stats.empruntsEnRetard}]];
-    const rendus = [[${stats.empruntsRendus}]];
-    const totalLivres = [[${stats.totalLivres}]];
+<!-- ═══════════════════ SCRIPTS ═══════════════════ -->
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    const enCours      = [[${stats.empruntsEnCours}]];
+    const enRetard     = [[${stats.empruntsEnRetard}]];
+    const rendus       = [[${stats.empruntsRendus}]];
+    const totalLivres  = [[${stats.totalLivres}]];
     const livresDispos = [[${stats.livresDisponibles}]];
 
-    // ✅ Graphique emprunts (corrigé)
+    // Données mensuelles (tableau long[] converti en JS Array)
+    const empruntsMensuels = /*[[${stats.empruntsMensuels}]]*/ [0,0,0,0,0,0,0,0,0,0,0,0];
+    const moisLabels       = /*[[${stats.nomsmoiss}]]*/ ["Jan","Fév","Mar","Avr","Mai","Jun","Jul","Aoû","Sep","Oct","Nov","Déc"];
+
+    // ── Donut statut emprunts ─────────────────────────────────────────
     new Chart(document.getElementById('chartEmprunts'), {
         type: 'doughnut',
         data: {
@@ -188,20 +176,17 @@
         },
         options: {
             responsive: true,
-            cutout: '70%', // style moderne
+            cutout: '70%',
             plugins: {
                 legend: {
                     position: 'bottom',
-                    labels: {
-                        usePointStyle: true,
-                        padding: 15
-                    }
+                    labels: { usePointStyle: true, padding: 15 }
                 }
             }
         }
     });
 
-    // ✅ Graphique livres (déjà bon mais amélioré)
+    // ── Barres stock livres ──────────────────────────────────────────
     new Chart(document.getElementById('chartLivres'), {
         type: 'bar',
         data: {
@@ -216,20 +201,54 @@
         },
         options: {
             responsive: true,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: true, grid: { display: false } },
+                x: { grid: { display: false } }
+            }
+        }
+    });
+
+    // ── Ligne mensuelle ──────────────────────────────────────────────
+    new Chart(document.getElementById('chartMensuel'), {
+        type: 'line',
+        data: {
+            labels: moisLabels,
+            datasets: [{
+                label: 'Emprunts',
+                data: empruntsMensuels,
+                borderColor: '#3b82f6',
+                backgroundColor: 'rgba(59,130,246,0.10)',
+                borderWidth: 2.5,
+                pointBackgroundColor: '#3b82f6',
+                pointRadius: 4,
+                pointHoverRadius: 6,
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            interaction: { mode: 'index', intersect: false },
             plugins: {
-                legend: { display: false }
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: ctx => ` ${ctx.parsed.y} emprunt(s)`
+                    }
+                }
             },
             scales: {
                 y: {
                     beginAtZero: true,
-                    grid: { display: false }
+                    ticks: { stepSize: 1 },
+                    grid: { color: 'rgba(0,0,0,0.05)' }
                 },
-                x: {
-                    grid: { display: false }
-                }
+                x: { grid: { display: false } }
             }
         }
     });
+    /*]]>*/
 </script>
 </body>
 </html>

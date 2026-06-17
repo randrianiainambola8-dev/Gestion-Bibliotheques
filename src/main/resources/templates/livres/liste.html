@@ -2,215 +2,752 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Livres')}"></head>
 <style>
-/* Conteneur du dropdown */
-.dropdown {
-  position: relative;
-  display: inline-block;
-}
+  /* ─── Variables ─── */
+  :root {
+    --primary: #2F6F95;
+    --primary-dark: #1e4f6e;
+    --primary-light: #e8f4fb;
+    --surface: #ffffff;
+    --surface-2: #f7f9fc;
+    --surface-3: #eef2f7;
+    --border: #e2e8f0;
+    --text-1: #0f172a;
+    --text-2: #475569;
+    --text-3: #94a3b8;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 16px;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 16px rgba(0,0,0,0.08), 0 2px 6px rgba(0,0,0,0.04);
+    --shadow-lg: 0 12px 32px rgba(0,0,0,0.12), 0 4px 12px rgba(0,0,0,0.06);
+  }
 
-/* Bouton du menu */
-.dropdown-btn {
-  background-color:#2F6F95;;
-  color: white;
-  border: none;
-  cursor: pointer;
-  font-size: 14px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 10px 20px;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 600;
-  text-decoration: none;
-  transition: all 0.2s;
-}
+  /* ─── Layout ─── */
+  .content {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+  }
 
-/* Contenu du menu */
-.dropdown-content {
-  display: none;
-  position: absolute;
-  top: 110%;
-  left: 0;
-  background-color: white;
-  min-width: 220px;
-  border-radius: 8px;
-  box-shadow: 0px 8px 16px rgba(0,0,0,0.2);
-  overflow: hidden;
-  flex-direction: column;
-  transition: all 0.3s ease;
-  z-index: 100;
-}
+  /* ─── Page header ─── */
+  .page-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+  }
 
-/* Items */
-.dropdown-content a, .dropdown-content form {
-  padding: 10px 14px;
-  text-decoration: none;
-  color: #333;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  cursor: pointer;
-}
+  .page-title {
+    flex: 1;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-1);
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
 
-.dropdown-content a:hover, .dropdown-content form:hover {
-  background-color: #f0f4f8;
-}
+  .page-title i { color: var(--primary); font-size: 1.25rem; }
 
-/* Affichage au survol */
-.dropdown:hover .dropdown-content {
-  display: flex;
-}
+  /* ─── Buttons ─── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 18px;
+    border-radius: var(--radius-md);
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.18s ease;
+    text-decoration: none;
+    white-space: nowrap;
+  }
 
-/* Barre de progression */
-#progressBar {
-  display: none;
-  width: 100%;
-  background: #e2e8f0;
-  border-radius: 8px;
-  margin-top: 5px;
-}
+  .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 2px 8px rgba(47,111,149,0.3); }
+  .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+  .btn-blue { background: var(--primary-light); color: var(--primary); border: 1px solid rgba(47,111,149,0.2); }
+  .btn-blue:hover { background: var(--primary); color: #fff; }
+  .btn-warning { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+  .btn-warning:hover { background: #fde68a; }
+  .btn-danger { background: #fff1f2; color: #b91c1c; border: 1px solid #fecaca; }
+  .btn-danger:hover { background: #fee2e2; }
+  .btn-danger-solid { background: #ef4444; color: #fff; }
+  .btn-danger-solid:hover { background: #dc2626; }
+  .btn-cancel { background: var(--surface-3); color: var(--text-2); }
+  .btn-cancel:hover { background: var(--border); }
+  .btn-sm { padding: 6px 12px; font-size: 12.5px; }
 
-#progress {
-  width: 0%;
-  height: 6px;
-  background: #3b82f6;
-  border-radius: 8px;
-}
+  /* ─── Excel Dropdown ─── */
+  .dropdown {
+    position: relative;
+    display: inline-block;
+  }
+
+  .dropdown-btn {
+    background: var(--surface);
+    color: var(--text-1);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    font-size: 13.5px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 16px;
+    border-radius: var(--radius-md);
+    transition: all 0.18s;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .dropdown-btn:hover { border-color: var(--primary); color: var(--primary); }
+  .dropdown-btn i.excel-icon { color: #1D7648; }
+
+  .dropdown-content {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    background: var(--surface);
+    min-width: 210px;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    flex-direction: column;
+    z-index: 200;
+  }
+
+  .dropdown-content.open { display: flex; }
+
+  .dropdown-content a, .dropdown-content .import-row {
+    padding: 10px 14px;
+    text-decoration: none;
+    color: var(--text-1);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13.5px;
+    cursor: pointer;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+
+  .dropdown-content a:last-child, .dropdown-content .import-row:last-child { border-bottom: none; }
+  .dropdown-content a:hover, .dropdown-content .import-row:hover { background: var(--surface-2); }
+  .dropdown-content a i, .dropdown-content .import-row i { font-size: 14px; color: var(--primary); }
+
+  .import-row input[type="file"] {
+    flex: 1; font-size: 12px; color: var(--text-2);
+    border: none; outline: none; background: transparent;
+    cursor: pointer; max-width: 110px;
+  }
+
+  .import-row button {
+    background: var(--primary); color: #fff; border: none;
+    padding: 4px 10px; border-radius: var(--radius-sm);
+    font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+
+  .import-row button:hover { background: var(--primary-dark); }
+
+  /* ─── Progress bar ─── */
+  #progressBar { display:none; width:100%; background:var(--border); border-radius:99px; margin-top:8px; height:5px; overflow:hidden; }
+  #progress { width:0%; height:100%; background:linear-gradient(90deg,var(--primary),#5bc0f8); border-radius:99px; transition:width .05s linear; }
+
+  /* ─── Search bar ─── */
+  .search-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 1rem;
+    align-items: center;
+  }
+
+  .search-bar input {
+    flex: 1;
+    max-width: 320px;
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    color: var(--text-1);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+    outline: none;
+    height: 36px;
+    transition: border-color 0.18s, box-shadow 0.18s;
+  }
+
+  .search-bar input::placeholder { color: var(--text-3); }
+  .search-bar input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(47,111,149,0.12);
+  }
+
+  /* ─── Table info ─── */
+  .table-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 13px;
+    color: var(--text-3);
+  }
+
+  /* ─── Table wrapper avec scrollbar ─── */
+  .table-wrapper {
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+    max-height: 576px;
+    overflow-y: auto;
+  }
+
+  .table-wrapper::-webkit-scrollbar { width: 6px; }
+  .table-wrapper::-webkit-scrollbar-track { background: var(--surface-2); }
+  .table-wrapper::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+  .table-wrapper::-webkit-scrollbar-thumb:hover { background: var(--text-3); }
+
+  table { width: 100%; border-collapse: collapse; }
+
+  thead {
+    background: var(--surface-3);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  thead th {
+    padding: 13px 14px;
+    text-align: left;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text-2);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+    background: var(--surface-3);
+  }
+
+  thead th:last-child, tbody td:last-child { text-align: center; }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--surface-2); }
+
+  tbody td {
+    padding: 13px 14px;
+    font-size: 14px;
+    color: var(--text-1);
+    vertical-align: middle;
+  }
+
+  tbody td.id-col { color: var(--text-3); font-size: 13px; font-weight: 500; }
+
+  /* ─── Badges ─── */
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: 99px;
+    font-size: 12px; font-weight: 600;
+  }
+
+  .badge::before { content:''; width:6px; height:6px; border-radius:50%; display:inline-block; }
+
+  .badge-success { background:#edfbf3; color:#1a7845; border:1px solid #b0eecb; }
+  .badge-success::before { background:#22c55e; }
+  .badge-danger  { background:#fff1f2; color:#9b1c1c; border:1px solid #fecaca; }
+  .badge-danger::before  { background:#ef4444; }
+  .badge-warning { background:#fffbeb; color:#92400e; border:1px solid #fde68a; }
+  .badge-warning::before { background:#f59e0b; }
+
+  /* ─── 3-dot menu ─── */
+  .action-cell { text-align: center; position: relative; }
+
+  .dots-btn {
+    background: none; border: none; cursor: pointer;
+    padding: 6px 10px; border-radius: var(--radius-sm);
+    color: var(--text-2); font-size: 18px; line-height: 1;
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .dots-btn:hover { background: var(--surface-3); color: var(--text-1); }
+
+  .action-dropdown {
+    display: none;
+    position: fixed;
+    background: var(--surface);
+    min-width: 175px;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    flex-direction: column;
+    z-index: 9999;
+  }
+
+  .action-dropdown.open { display: flex; }
+
+  .action-dropdown a, .action-dropdown button.del-btn {
+    padding: 10px 14px; text-decoration: none; color: var(--text-1);
+    display: flex; align-items: center; gap: 10px;
+    font-size: 13.5px; font-weight: 500; cursor: pointer;
+    border: none; background: none; width: 100%; text-align: left;
+    border-bottom: 1px solid var(--border); transition: background 0.12s;
+  }
+
+  .action-dropdown a:last-child, .action-dropdown button.del-btn:last-child { border-bottom: none; }
+  .action-dropdown a:hover { background: var(--surface-2); }
+  .action-dropdown a.edit-link:hover { background: #fffbeb; color: #92400e; }
+  .action-dropdown button.del-btn:hover { background: #fff5f5; color: #b91c1c; }
+
+  .action-dropdown a i, .action-dropdown button.del-btn i { font-size:14px; width:16px; text-align:center; color:var(--text-3); }
+  .action-dropdown a.edit-link i    { color: #d97706; }
+  .action-dropdown button.del-btn   { color: #ef4444; }
+  .action-dropdown button.del-btn i { color: #ef4444; }
+
+  /* ─── Pagination ─── */
+  .pagination {
+    display: flex; align-items: center; justify-content: flex-end;
+    gap: 4px; margin-top: 14px; padding: 0 4px;
+  }
+
+  .pg-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 34px; height: 34px; padding: 0 8px;
+    border-radius: var(--radius-sm); border: 1px solid var(--border);
+    background: var(--surface); color: var(--text-2);
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .pg-btn:hover { border-color: var(--primary); color: var(--primary); }
+  .pg-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .pg-btn:disabled { opacity: 0.4; cursor: default; }
+
+  /* ─── Modal ─── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(15,23,42,0.5);
+    align-items: center; justify-content: center;
+    z-index: 9999;
+    backdrop-filter: blur(2px);
+  }
+
+  .modal-overlay.show { display: flex; }
+
+  .modal-box {
+    background: var(--surface); border-radius: var(--radius-lg);
+    border: 1px solid var(--border); box-shadow: var(--shadow-lg);
+    padding: 2rem; max-width: 380px; width: 90%;
+    text-align: center;
+    animation: popIn 0.2s ease;
+  }
+
+  @keyframes popIn {
+    from { opacity:0; transform:scale(0.92) translateY(10px); }
+    to   { opacity:1; transform:scale(1) translateY(0); }
+  }
+
+  .modal-icon {
+    width: 56px; height: 56px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; margin: 0 auto 1rem;
+  }
+
+  .modal-icon.danger { background: #fee2e2; color: #b91c1c; }
+
+  .modal-title { font-size: 16px; font-weight: 700; color: var(--text-1); margin-bottom: 8px; }
+  .modal-msg   { font-size: 13.5px; color: var(--text-2); line-height: 1.6; margin-bottom: 1.5rem; }
+
+  .modal-actions { display: flex; gap: 10px; justify-content: center; }
+
+  /* ─── Empty state ─── */
+  .empty-state { text-align:center; padding:4rem 1rem; color:var(--text-3); font-size:15px; }
+  .empty-state-icon { font-size:2.5rem; margin-bottom:1rem; display:block; color:var(--border); }
+
+  /* ─── Print ─── */
+  @media print {
+    nav, .page-header, .search-bar, .action-cell, .pagination, .modal-overlay { display: none !important; }
+    .table-wrapper { box-shadow: none; border: 1px solid #ccc; border-radius: 0; max-height: none !important; overflow: visible !important; }
+    .content { padding: 0; max-width: 100%; }
+    body { font-size: 12px; }
+  }
 </style>
- <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
 <body>
 <nav th:replace="~{fragments/layout :: navbar('livres')}"></nav>
 <div th:replace="~{fragments/layout :: alertes}"></div>
 <span id="flash-success" th:if="${success}" th:data-msg="${success}" style="display:none"></span>
-<span id="flash-error" th:if="${error}" th:data-msg="${error}" style="display:none"></span>
+<span id="flash-error"   th:if="${error}"   th:data-msg="${error}"   style="display:none"></span>
+
 <div class="content">
-    <div class="page-header">
-                <!-- Modèle Excel à télécharger -->
-                    <div class="dropdown">
-               <button class="dropdown-btn">
-                   <i class="fa-solid fa-table-cells"></i> Excel Options
-               </button>
-               <div class="dropdown-content">
 
-                   <!-- Télécharger modèle Excel -->
-                   <a th:href="@{/export/modele/livres}">
-                       <i class="fa-solid fa-file-excel"></i> Télécharger modèle
-                   </a>
+  <!-- ── Page header ── -->
+  <div class="page-header">
 
-                   <!-- Exporter Excel -->
-                   <a th:href="@{/export/livres}" onclick="startProgress()">
-                       <i class="fa-solid fa-file-arrow-down"></i> Exporter Excel
-                   </a>
-
-                   <!-- Importer Excel -->
-                   <form th:action="@{/export/import/livres}" method="post"
-                         enctype="multipart/form-data" onsubmit="startProgress()"
-                         style="display:flex;gap:8px;align-items:center; padding:0;">
-                       <input type="file" name="file" accept=".xlsx,.xls"
-                              style="flex:1; padding:6px; font-size:12px; border:1.5px solid #e2e8f0;
-                                     border-radius:8px; background:white"/>
-                       <button type="submit" class="btn btn-sm btn-primary">📤 Importer</button>
-                   </form>
-               </div>
-           </div>
-
-           <!-- Barre de progression -->
-           <div id="progressBar">
-               <div id="progress"></div>
-           </div>
-        <div class="page-title"><i class="fa-solid fa-book"></i> Gestion des Livres</div>
-        <a th:href="@{/livres/nouveau}" class="btn btn-primary">+ Nouveau livre</a>
+    <!-- Title -->
+    <div class="page-title">
+      <i class="fa-solid fa-book"></i> Gestion des Livres
     </div>
-    <form th:action="@{/livres}" method="get" class="search-bar">
-        <input type="text" onkeyup="this.form.submit()" name="search"
-               placeholder="Rechercher par titre..."
-               th:value="${search}" />
-        <button type="submit" class="btn btn-blue">Rechercher</button>
-    </form>
-    <div class="table-wrapper">
-        <table>
-            <thead>
-                <tr>
-                    <th>#</th>
-                    <th>Titre</th>
-                    <th>Auteur</th>
-                    <th>Catégorie</th>
-                    <th>Année</th>
-                    <th>Total</th>
-                    <th>Disponible</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr th:if="${#lists.isEmpty(livres)}">
-                    <td colspan="8" class="empty-state">
-                        Aucun livre enregistré.
-                    </td>
-                </tr>
-                <tr th:each="livre : ${livres}">
-                    <td th:text="${livreStat.count}"></td>
-                    <td>
-                        <div style="font-weight:600;color:#1a1a2e"
-                             th:text="${livre.titre}"></div>
-                    </td>
-                    <td th:text="${livre.auteur}"></td>
-                    <td th:text="${livre.categorie}"></td>
-                    <td th:text="${livre.annee}"></td>
-                    <td th:text="${livre.qteTotal}"></td>
-                    <td>
-                        <span class="badge badge-success"
-                        th:if="${livre.qteDisponible > 0 && livre.qteDisponible <= livre.qteTotal}"
-                        th:text="${livre.qteDisponible}"></span>
 
-                        <!-- ️ Disponible dépasse le total — erreur de données -->
-                        <span class="badge badge-warning"
-                              th:if="${livre.qteDisponible > livre.qteTotal}"
-                              th:text="${livre.qteDisponible} + ' ️'"></span>
-
-                        <!-- Épuisé -->
-                        <span class="badge badge-danger"
-                              th:if="${livre.qteDisponible <= 0}">Épuisé</span>
-                    </td>
-                    <td>
-                        <div class="actions">
-                            <a th:href="@{/livres/modifier/{id}(id=${livre.idLivre})}"
-                               class="btn btn-warning btn-sm">Modifier</a>
-
-                            <!-- ✅ BOUTON CORRIGÉ -->
-                            <button class="btn btn-danger btn-sm"
-                                th:data-url="@{/livres/supprimer/{id}(id=${livre.idLivre})}"
-                                th:data-titre="${livre.titre}"
-                                onclick="confirmerSuppression(this.dataset.url, 'Supprimer : ' + this.dataset.titre)">
-                                Supprimer
-                            </button>
-
-                        </div>
-                    </td>
-                </tr>
-            </tbody>
-        </table>
+    <!-- Excel Dropdown -->
+    <div class="dropdown" id="excelDropdown">
+      <button class="dropdown-btn" id="excelBtn">
+        <i class="fa-solid fa-table-cells excel-icon"></i> Excel Options
+        <i class="fa-solid fa-chevron-down" style="font-size:10px;margin-left:2px;color:var(--text-3)"></i>
+      </button>
+      <div class="dropdown-content" id="excelMenu">
+        <a th:href="@{/export/modele/livres}">
+          <i class="fa-solid fa-file-excel"></i> Télécharger modèle
+        </a>
+        <a th:href="@{/export/livres}" onclick="startProgress()">
+          <i class="fa-solid fa-file-arrow-down"></i> Exporter Excel (tout)
+        </a>
+        <form th:action="@{/export/import/livres}" method="post"
+              enctype="multipart/form-data" onsubmit="startProgress()" style="padding:0;margin:0">
+          <div class="import-row">
+            <i class="fa-solid fa-file-arrow-up"></i>
+            <input type="file" name="file" accept=".xlsx,.xls"/>
+            <button type="submit">Importer</button>
+          </div>
+        </form>
+      </div>
     </div>
+
+    <!-- Print button -->
+    <button class="btn btn-blue" onclick="window.print()">
+      <i class="fa-solid fa-print"></i> Imprimer / PDF
+    </button>
+
+    <!-- New book -->
+    <a th:href="@{/livres/nouveau}" class="btn btn-primary">
+      <i class="fa-solid fa-plus"></i> Nouveau livre
+    </a>
+  </div>
+
+  <!-- ── Progress bar ── -->
+  <div id="progressBar"><div id="progress"></div></div>
+
+  <!-- ── Search bar ── -->
+  <form th:action="@{/livres}" method="get" class="search-bar">
+    <input type="text" id="searchLive" name="search"
+           placeholder="Rechercher par titre, auteur…"
+           th:value="${search}"
+           oninput="applyFilters()"/>
+    <button type="submit" class="btn btn-blue">
+      <i class="fa-solid fa-magnifying-glass"></i> Rechercher
+    </button>
+    <button type="button" class="btn btn-blue" onclick="resetSearch()">
+      <i class="fa-solid fa-filter-circle-xmark"></i> Réinitialiser
+    </button>
+  </form>
+
+  <!-- ── Table info ── -->
+  <div class="table-info">
+    <span id="tableInfo" style="font-size:13px;color:var(--text-3)"></span>
+  </div>
+
+  <!-- ── Table ── -->
+  <div class="table-wrapper" id="tableWrapper">
+    <table id="mainTable">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Titre</th>
+          <th>Auteur</th>
+          <th>Catégorie</th>
+          <th>Année</th>
+          <th>Total</th>
+          <th>Disponible</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="tbody">
+
+        <!-- Empty state -->
+        <tr th:if="${#lists.isEmpty(livres)}">
+          <td colspan="8" class="empty-state">
+            <span class="empty-state-icon"><i class="fa-solid fa-book-open"></i></span>
+            Aucun livre enregistré pour le moment.
+          </td>
+        </tr>
+
+        <!-- Rows -->
+        <tr th:each="livre, livreStat : ${livres}"
+            th:data-titre="${#strings.toLowerCase(livre.titre)}"
+            th:data-auteur="${#strings.toLowerCase(livre.auteur)}">
+
+          <td class="id-col" th:text="${livreStat.count}"></td>
+
+          <!-- Titre -->
+          <td>
+            <span style="font-weight:600;color:var(--text-1)" th:text="${livre.titre}"></span>
+          </td>
+
+          <!-- Auteur -->
+          <td style="color:var(--text-2);font-size:13.5px" th:text="${livre.auteur}"></td>
+
+          <!-- Catégorie -->
+          <td th:text="${livre.categorie}"></td>
+
+          <!-- Année -->
+          <td style="color:var(--text-2)" th:text="${livre.annee}"></td>
+
+          <!-- Total -->
+          <td th:text="${livre.qteTotal}"></td>
+
+          <!-- Disponible -->
+          <td>
+            <span class="badge badge-success"
+                  th:if="${livre.qteDisponible > 0 && livre.qteDisponible <= livre.qteTotal}"
+                  th:text="${livre.qteDisponible}"></span>
+            <span class="badge badge-warning"
+                  th:if="${livre.qteDisponible > livre.qteTotal}"
+                  th:text="${livre.qteDisponible}"></span>
+            <span class="badge badge-danger"
+                  th:if="${livre.qteDisponible <= 0}">Épuisé</span>
+          </td>
+
+          <!-- 3-dot menu -->
+          <td class="action-cell">
+            <button class="dots-btn" onclick="toggleActionMenu(this, event)">⋮</button>
+            <div class="action-dropdown">
+              <a class="edit-link"
+                 th:href="@{/livres/modifier/{id}(id=${livre.idLivre})}">
+                <i class="fa-solid fa-pen-to-square"></i> Modifier
+              </a>
+              <button class="del-btn"
+                  th:data-url="@{/livres/supprimer/{id}(id=${livre.idLivre})}"
+                  th:data-titre="${livre.titre}"
+                  onclick="confirmerSuppression(this.dataset.url, 'Supprimer : ' + this.dataset.titre)">
+                <i class="fa-solid fa-trash"></i> Supprimer
+              </button>
+            </div>
+          </td>
+
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ── Pagination ── -->
+  <div class="pagination" id="paginationWrap"></div>
+
+</div><!-- /content -->
+
+
+<!-- ══════════════════════════════════
+     MODAL — Confirmation suppression
+════════════════════════════════════ -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal-box">
+    <div class="modal-icon danger"><i class="fa-solid fa-trash"></i></div>
+    <div class="modal-title" id="modalTitle">Confirmer la suppression</div>
+    <div class="modal-msg"   id="modalMsg"></div>
+    <div class="modal-actions">
+      <button class="btn btn-cancel" onclick="closeModal()">
+        <i class="fa-solid fa-xmark"></i> Annuler
+      </button>
+      <button class="btn btn-danger-solid" id="modalConfirmBtn">
+        <i class="fa-solid fa-trash"></i> Supprimer
+      </button>
+    </div>
+  </div>
 </div>
-<script>
-function startProgress() {
-    const progressBar = document.getElementById('progressBar');
-    const progress = document.getElementById('progress');
-    progressBar.style.display = 'block';
-    progress.style.width = '0%';
 
-    let width = 0;
-    const interval = setInterval(() => {
-        if(width >= 100){
-            clearInterval(interval);
-            progressBar.style.display = 'none';
-        } else {
-            width += 5; // vitesse animation
-            progress.style.width = width + '%';
-        }
-    }, 50);
+
+<!-- ══════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════ -->
+<script>
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   1. EXCEL DROPDOWN
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+const excelBtn  = document.getElementById('excelBtn');
+const excelMenu = document.getElementById('excelMenu');
+
+excelBtn.addEventListener('click', e => {
+  e.stopPropagation();
+  excelMenu.classList.toggle('open');
+});
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   2. PROGRESS BAR
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function startProgress() {
+  const bar  = document.getElementById('progressBar');
+  const fill = document.getElementById('progress');
+  bar.style.display = 'block';
+  fill.style.width  = '0%';
+  let w = 0;
+  const iv = setInterval(() => {
+    if (w >= 95) clearInterval(iv);
+    else w += 4;
+    fill.style.width = w + '%';
+  }, 40);
 }
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   3. 3-DOT ACTION MENU
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function toggleActionMenu(btn, e) {
+  e.stopPropagation();
+  const menu   = btn.nextElementSibling;
+  const isOpen = menu.classList.contains('open');
+  closeAllMenus();
+
+  if (!isOpen) {
+    const rect       = btn.getBoundingClientRect();
+    const menuHeight = 100;
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const menuWidth  = 175;
+
+    let left = rect.right - menuWidth;
+    if (left < 8) left = rect.left;
+
+    menu.style.left = left + 'px';
+    if (spaceBelow < menuHeight + 10) {
+      menu.style.top    = (rect.top - menuHeight - 4) + 'px';
+    } else {
+      menu.style.top    = (rect.bottom + 4) + 'px';
+    }
+    menu.classList.add('open');
+  }
+}
+
+function closeAllMenus() {
+  document.querySelectorAll('.action-dropdown.open').forEach(m => m.classList.remove('open'));
+  excelMenu.classList.remove('open');
+}
+
+document.addEventListener('click', closeAllMenus);
+document.getElementById('tableWrapper').addEventListener('scroll', closeAllMenus);
+window.addEventListener('scroll', closeAllMenus);
+window.addEventListener('resize', closeAllMenus);
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   4. FILTRE EN TEMPS RÉEL (client-side)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function applyFilters() {
+  const search = document.getElementById('searchLive').value.toLowerCase().trim();
+  const rows   = document.querySelectorAll('#tbody tr[data-titre]');
+  let visible  = 0;
+
+  rows.forEach(tr => {
+    const titre  = tr.dataset.titre  || '';
+    const auteur = tr.dataset.auteur || '';
+    const show   = !search || titre.includes(search) || auteur.includes(search);
+    tr.style.display = show ? '' : 'none';
+    if (show) visible++;
+  });
+
+  updateTableInfo(visible, rows.length);
+  currentPage = 1;
+  renderPagination(visible);
+}
+
+function resetSearch() {
+  document.getElementById('searchLive').value = '';
+  applyFilters();
+}
+
+function updateTableInfo(visible, total) {
+  const el = document.getElementById('tableInfo');
+  el.textContent = visible === total
+    ? total + ' livre(s) au total'
+    : visible + ' résultat(s) sur ' + total;
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   5. PAGINATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+const PER_PAGE = 10;
+let   currentPage = 1;
+
+function getVisibleRows() {
+  return Array.from(document.querySelectorAll('#tbody tr[data-titre]'))
+    .filter(tr => tr.style.display !== 'none');
+}
+
+function initPagination() {
+  const total = document.querySelectorAll('#tbody tr[data-titre]').length;
+  updateTableInfo(total, total);
+  renderPagination(total);
+  showPage(1);
+}
+
+function renderPagination(visibleCount) {
+  const wrap  = document.getElementById('paginationWrap');
+  const total = Math.ceil(visibleCount / PER_PAGE);
+  if (total <= 1) { wrap.innerHTML = ''; return; }
+
+  let html = `<button class="pg-btn" onclick="changePage(${currentPage-1})" ${currentPage===1?'disabled':''}>
+    <i class="fa-solid fa-chevron-left"></i></button>`;
+
+  for (let i = 1; i <= total; i++) {
+    if (i === 1 || i === total || (i >= currentPage-1 && i <= currentPage+1)) {
+      html += `<button class="pg-btn${i===currentPage?' active':''}" onclick="changePage(${i})">${i}</button>`;
+    } else if (i === currentPage-2 || i === currentPage+2) {
+      html += `<span style="color:var(--text-3);padding:0 4px">…</span>`;
+    }
+  }
+
+  html += `<button class="pg-btn" onclick="changePage(${currentPage+1})" ${currentPage===total?'disabled':''}>
+    <i class="fa-solid fa-chevron-right"></i></button>`;
+
+  wrap.innerHTML = html;
+}
+
+function changePage(page) {
+  currentPage = page;
+  showPage(page);
+  renderPagination(getVisibleRows().length);
+  document.getElementById('tableWrapper').scrollTop = 0;
+}
+
+function showPage(page) {
+  const rows  = getVisibleRows();
+  const start = (page - 1) * PER_PAGE;
+  rows.forEach((tr, i) => {
+    tr.style.display = (i >= start && i < start + PER_PAGE) ? '' : 'none';
+  });
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   6. MODAL SUPPRESSION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function confirmerSuppression(url, message) {
+  document.getElementById('modalMsg').textContent = message;
+  const btn = document.getElementById('modalConfirmBtn');
+  btn.onclick = () => { startProgress(); window.location.href = url; };
+  document.getElementById('deleteModal').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('deleteModal').classList.remove('show');
+}
+
+document.getElementById('deleteModal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   7. INIT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+document.addEventListener('DOMContentLoaded', () => {
+  initPagination();
+});
 </script>
 </body>
 </html>

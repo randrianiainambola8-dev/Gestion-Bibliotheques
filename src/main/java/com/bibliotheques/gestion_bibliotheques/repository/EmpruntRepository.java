@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import java.time.LocalDate;
 import java.util.List;
+import org.springframework.data.repository.query.Param;
 
 public interface EmpruntRepository extends JpaRepository<Emprunt, Long>{
     List<Emprunt> findByEtudiant(Etudiant etudiant);
@@ -20,4 +21,9 @@ public interface EmpruntRepository extends JpaRepository<Emprunt, Long>{
     long countByEtudiant(Etudiant etudiant);
     
     long countByLivre(Livre livre);
+    
+    // Ajouter cette méthode dans EmpruntRepository
+    @Query("SELECT MONTH(e.dateEmprunt) as mois, COUNT(e) as total FROM Emprunt e WHERE"
+            + " YEAR(e.dateEmprunt) = :annee GROUP BY MONTH(e.dateEmprunt) ORDER BY MONTH(e.dateEmprunt)")
+    List<Object[]> countEmpruntsParMois(@Param("annee") int annee);
 }

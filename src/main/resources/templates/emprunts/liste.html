@@ -1,102 +1,788 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Emprunts')}"></head>
+<style>
+  /* ─── Variables ─── */
+  :root {
+    --primary: #2F6F95;
+    --primary-dark: #1e4f6e;
+    --primary-light: #e8f4fb;
+    --surface: #ffffff;
+    --surface-2: #f7f9fc;
+    --surface-3: #eef2f7;
+    --border: #e2e8f0;
+    --text-1: #0f172a;
+    --text-2: #475569;
+    --text-3: #94a3b8;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 16px;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 16px rgba(0,0,0,0.08), 0 2px 6px rgba(0,0,0,0.04);
+    --shadow-lg: 0 12px 32px rgba(0,0,0,0.12), 0 4px 12px rgba(0,0,0,0.06);
+  }
+
+  /* ─── Layout ─── */
+  .content {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+  }
+
+  /* ─── Page header ─── */
+  .page-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+  }
+
+  .page-title {
+    flex: 1;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-1);
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .page-title i { color: var(--primary); font-size: 1.25rem; }
+
+  /* ─── Buttons ─── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 18px;
+    border-radius: var(--radius-md);
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.18s ease;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 2px 8px rgba(47,111,149,0.3); }
+  .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+  .btn-blue { background: var(--primary-light); color: var(--primary); border: 1px solid rgba(47,111,149,0.2); }
+  .btn-blue:hover { background: var(--primary); color: #fff; }
+  .btn-success-soft { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+  .btn-success-soft:hover { background: #dcfce7; }
+  .btn-danger-soft { background: #fff1f2; color: #b91c1c; border: 1px solid #fecaca; }
+  .btn-danger-soft:hover { background: #fee2e2; }
+  .btn-danger-solid { background: #ef4444; color: #fff; }
+  .btn-danger-solid:hover { background: #dc2626; }
+  .btn-cancel { background: var(--surface-3); color: var(--text-2); }
+  .btn-cancel:hover { background: var(--border); }
+
+  /* ─── Excel Dropdown ─── */
+  .dropdown {
+    position: relative;
+    display: inline-block;
+  }
+
+  .dropdown-btn {
+    background: var(--surface);
+    color: var(--text-1);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    font-size: 13.5px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 16px;
+    border-radius: var(--radius-md);
+    transition: all 0.18s;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .dropdown-btn:hover { border-color: var(--primary); color: var(--primary); }
+  .dropdown-btn i.excel-icon { color: #1D7648; }
+
+  .dropdown-content {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    background: var(--surface);
+    min-width: 210px;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    flex-direction: column;
+    z-index: 200;
+  }
+
+  .dropdown-content.open { display: flex; }
+
+  .dropdown-content a {
+    padding: 10px 14px;
+    text-decoration: none;
+    color: var(--text-1);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13.5px;
+    cursor: pointer;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+
+  .dropdown-content a:last-child { border-bottom: none; }
+  .dropdown-content a:hover { background: var(--surface-2); }
+  .dropdown-content a i { font-size: 14px; color: var(--primary); }
+
+  /* ─── Progress bar ─── */
+  #progressBar { display:none; width:100%; background:var(--border); border-radius:99px; margin-top:8px; height:5px; overflow:hidden; }
+  #progress { width:0%; height:100%; background:linear-gradient(90deg,var(--primary),#5bc0f8); border-radius:99px; transition:width .05s linear; }
+
+  /* ─── Filters ─── */
+  .filters-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 1rem;
+    align-items: center;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  .filters-bar input, .filters-bar select {
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    color: var(--text-1);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+    outline: none;
+    transition: border-color 0.18s, box-shadow 0.18s;
+    cursor: pointer;
+    height: 34px;
+  }
+
+  .filters-bar input { flex: 0 0 220px; min-width: 180px; }
+  .filters-bar input::placeholder { color: var(--text-3); }
+  .filters-bar input:focus, .filters-bar select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(47,111,149,0.12);
+  }
+  .filters-bar select { flex: 0 0 160px; }
+  .filters-bar button { height: 34px; padding: 0 12px; }
+
+  /* ─── Table info ─── */
+  .table-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 13px;
+    color: var(--text-3);
+  }
+
+  /* ─── Table wrapper avec scrollbar ─── */
+  .table-wrapper {
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+    max-height: 576px;
+    overflow-y: auto;
+  }
+
+  .table-wrapper::-webkit-scrollbar { width: 6px; }
+  .table-wrapper::-webkit-scrollbar-track { background: var(--surface-2); }
+  .table-wrapper::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+  .table-wrapper::-webkit-scrollbar-thumb:hover { background: var(--text-3); }
+
+  table { width: 100%; border-collapse: collapse; }
+
+  thead {
+    background: var(--surface-3);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  thead th {
+    padding: 13px 14px;
+    text-align: left;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text-2);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+    background: var(--surface-3);
+  }
+
+  thead th:last-child, tbody td:last-child { text-align: center; }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--surface-2); }
+
+  tbody td {
+    padding: 13px 14px;
+    font-size: 14px;
+    color: var(--text-1);
+    vertical-align: middle;
+  }
+
+  tbody td.id-col { color: var(--text-3); font-size: 13px; font-weight: 500; }
+
+  /* ─── Badges ─── */
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: 99px;
+    font-size: 12px; font-weight: 600;
+  }
+
+  .badge::before { content:''; width:6px; height:6px; border-radius:50%; display:inline-block; }
+
+  .badge-success { background:#edfbf3; color:#1a7845; border:1px solid #b0eecb; }
+  .badge-success::before { background:#22c55e; }
+  .badge-danger  { background:#fff1f2; color:#9b1c1c; border:1px solid #fecaca; }
+  .badge-danger::before  { background:#ef4444; }
+  .badge-info    { background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; }
+  .badge-info::before    { background:#3b82f6; }
+  .badge-warning { background:#fffbeb; color:#92400e; border:1px solid #fde68a; }
+  .badge-warning::before { background:#f59e0b; }
+
+  /* Retard en rouge */
+  .retard-badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 99px;
+    background: #fff1f2;
+    color: #b91c1c;
+    font-weight: 700;
+    font-size: 12px;
+    border: 1px solid #fecaca;
+  }
+
+  /* ─── 3-dot menu ─── */
+  .action-cell { text-align: center; position: relative; }
+
+  .dots-btn {
+    background: none; border: none; cursor: pointer;
+    padding: 6px 10px; border-radius: var(--radius-sm);
+    color: var(--text-2); font-size: 18px; line-height: 1;
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .dots-btn:hover { background: var(--surface-3); color: var(--text-1); }
+
+  .action-dropdown {
+    display: none;
+    position: fixed;
+    background: var(--surface);
+    min-width: 175px;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    flex-direction: column;
+    z-index: 9999;
+  }
+
+  .action-dropdown.open { display: flex; }
+
+  .action-dropdown a, .action-dropdown button.action-btn {
+    padding: 10px 14px; text-decoration: none; color: var(--text-1);
+    display: flex; align-items: center; gap: 10px;
+    font-size: 13.5px; font-weight: 500; cursor: pointer;
+    border: none; background: none; width: 100%; text-align: left;
+    border-bottom: 1px solid var(--border); transition: background 0.12s;
+  }
+
+  .action-dropdown a:last-child, .action-dropdown button.action-btn:last-child { border-bottom: none; }
+  .action-dropdown a.return-link:hover  { background: #f0fdf4; color: #15803d; }
+  .action-dropdown button.del-btn:hover { background: #fff5f5; color: #b91c1c; }
+
+  .action-dropdown a i, .action-dropdown button.action-btn i { font-size:14px; width:16px; text-align:center; color:var(--text-3); }
+  .action-dropdown a.return-link i { color: #22c55e; }
+  .action-dropdown button.del-btn   { color: #ef4444; }
+  .action-dropdown button.del-btn i { color: #ef4444; }
+
+  /* ─── Pagination ─── */
+  .pagination {
+    display: flex; align-items: center; justify-content: flex-end;
+    gap: 4px; margin-top: 14px; padding: 0 4px;
+  }
+
+  .pg-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 34px; height: 34px; padding: 0 8px;
+    border-radius: var(--radius-sm); border: 1px solid var(--border);
+    background: var(--surface); color: var(--text-2);
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .pg-btn:hover { border-color: var(--primary); color: var(--primary); }
+  .pg-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .pg-btn:disabled { opacity: 0.4; cursor: default; }
+
+  /* ─── Modal ─── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(15,23,42,0.5);
+    align-items: center; justify-content: center;
+    z-index: 9999;
+    backdrop-filter: blur(2px);
+  }
+
+  .modal-overlay.show { display: flex; }
+
+  .modal-box {
+    background: var(--surface); border-radius: var(--radius-lg);
+    border: 1px solid var(--border); box-shadow: var(--shadow-lg);
+    padding: 2rem; max-width: 380px; width: 90%;
+    text-align: center;
+    animation: popIn 0.2s ease;
+  }
+
+  @keyframes popIn {
+    from { opacity:0; transform:scale(0.92) translateY(10px); }
+    to   { opacity:1; transform:scale(1) translateY(0); }
+  }
+
+  .modal-icon {
+    width: 56px; height: 56px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; margin: 0 auto 1rem;
+  }
+
+  .modal-icon.danger  { background: #fee2e2; color: #b91c1c; }
+  .modal-icon.success { background: #dcfce7; color: #15803d; }
+
+  .modal-title { font-size: 16px; font-weight: 700; color: var(--text-1); margin-bottom: 8px; }
+  .modal-msg   { font-size: 13.5px; color: var(--text-2); line-height: 1.6; margin-bottom: 1.5rem; }
+  .modal-actions { display: flex; gap: 10px; justify-content: center; }
+
+  /* ─── Empty state ─── */
+  .empty-state { text-align:center; padding:4rem 1rem; color:var(--text-3); font-size:15px; }
+  .empty-state-icon { font-size:2.5rem; margin-bottom:1rem; display:block; color:var(--border); }
+
+  /* ─── Print ─── */
+  @media print {
+    nav, .page-header, .filters-bar, .action-cell, .pagination, .modal-overlay { display: none !important; }
+    .table-wrapper { box-shadow: none; border: 1px solid #ccc; border-radius: 0; max-height: none !important; overflow: visible !important; }
+    .content { padding: 0; max-width: 100%; }
+    body { font-size: 12px; }
+  }
+</style>
+
 <body>
 <nav th:replace="~{fragments/layout :: navbar('emprunts')}"></nav>
 <div th:replace="~{fragments/layout :: alertes}"></div>
 <span id="flash-success" th:if="${success}" th:data-msg="${success}" style="display:none"></span>
-<span id="flash-error" th:if="${error}" th:data-msg="${error}" style="display:none"></span>
+<span id="flash-error"   th:if="${error}"   th:data-msg="${error}"   style="display:none"></span>
 
 <div class="content">
-    <div class="page-header">
-        <div style="margin-bottom:20px">
-            <a th:href="@{/export/emprunts}" class="btn btn-success btn-sm"
-               onclick="showAlert('info', 'Téléchargement en cours...')">
-                <i class="fa-solid fa-file-arrow-down"></i> Exporter Excel
-            </a>
-        </div>
-        <div class="page-title"><i class="fa-solid fa-clipboard-list"></i> Gestion des Emprunts</div>
-        <a th:href="@{/emprunts/nouveau}" class="btn btn-primary">+ Nouvel emprunt</a>
+
+  <!-- ── Page header ── -->
+  <div class="page-header">
+
+    <!-- Title -->
+    <div class="page-title">
+      <i class="fa-solid fa-clipboard-list"></i> Gestion des Emprunts
     </div>
 
-    <div class="table-wrapper">
-        <table>
-            <thead>
-                <tr>
-                    <th>#</th>
-                    <th>Étudiant</th>
-                    <th>Livre</th>
-                    <th>Date emprunt</th>
-                    <th>Date retour prévue</th>
-                    <th>Jours retard</th>
-                    <th>Statut</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr th:if="${#lists.isEmpty(emprunts)}">
-                    <td colspan="8" class="empty-state">Aucun emprunt enregistré.</td>
-                </tr>
-                <tr th:each="emprunt : ${emprunts}">
-                    <td th:text="${emprunt.idEmprunt}"></td>
-                    <td th:text="${emprunt.etudiant.nomEtudiant + ' ' + emprunt.etudiant.prenomEtudiant}"></td>
-                    <td th:text="${emprunt.livre.titre}"></td>
-                    <td th:text="${emprunt.dateEmprunt}"></td>
-                    <td th:text="${emprunt.datePrevue}"></td>
-                    <td>
-                        <span style="color:#ef4444;font-weight:600"
-                              th:if="${emprunt.jourRetard > 0}"
-                              th:text="${emprunt.jourRetard + ' j'}"></span>
-                        <span style="color:#64748b"
-                              th:unless="${emprunt.jourRetard > 0}">—</span>
-                    </td>
-                    <td>
-                        <span class="badge badge-info"
-                              th:if="${emprunt.statut == 'EN_COURS'}">En cours</span>
-                        <span class="badge badge-danger"
-                              th:if="${emprunt.statut == 'EN_RETARD'}">En retard</span>
-                        <span class="badge badge-success"
-                              th:if="${emprunt.statut == 'RENDU'}">Rendu</span>
-                    </td>
-                    <td>
-                        <div class="actions">
-                            <a th:href="@{/emprunts/retourner/{id}(id=${emprunt.idEmprunt})}"
-                               class="btn btn-success btn-sm"
-                               th:if="${emprunt.statut != 'RENDU'}"
-                               th:onclick="'event.preventDefault(); confirmerRetour(&quot;/emprunts/retourner/' + ${emprunt.idEmprunt} + '&quot;)'">
-                               Retourner
-                            </a>
-                            <button class="btn btn-danger btn-sm"
-                                th:onclick="'confirmerSuppression('
-                                    + '&quot;/emprunts/supprimer/' + ${emprunt.idEmprunt} + '&quot;'
-                                    + ', &quot;Supprimer cet emprunt ?&quot;)'">
-                                Supprimer
-                            </button>
-                        </div>
-                    </td>
-                </tr>
-            </tbody>
-        </table>
+    <!-- Excel export (simple lien, pas d'import pour les emprunts) -->
+    <div class="dropdown" id="excelDropdown">
+      <button class="dropdown-btn" id="excelBtn">
+        <i class="fa-solid fa-table-cells excel-icon"></i> Excel Options
+        <i class="fa-solid fa-chevron-down" style="font-size:10px;margin-left:2px;color:var(--text-3)"></i>
+      </button>
+      <div class="dropdown-content" id="excelMenu">
+        <a th:href="@{/export/emprunts}" onclick="startProgress()">
+          <i class="fa-solid fa-file-arrow-down"></i> Exporter Excel (tout)
+        </a>
+      </div>
     </div>
+
+    <!-- Print button -->
+    <button class="btn btn-blue" onclick="window.print()">
+      <i class="fa-solid fa-print"></i> Imprimer / PDF
+    </button>
+
+    <!-- New loan -->
+    <a th:href="@{/emprunts/nouveau}" class="btn btn-primary">
+      <i class="fa-solid fa-plus"></i> Nouvel emprunt
+    </a>
+  </div>
+
+  <!-- ── Progress bar ── -->
+  <div id="progressBar"><div id="progress"></div></div>
+
+  <!-- ── Filters ── -->
+  <div class="filters-bar">
+    <input type="text" id="searchLive"
+           placeholder="Rechercher étudiant, livre…"
+           oninput="applyFilters()"/>
+
+    <select id="statFilter" onchange="applyFilters()">
+      <option value="">Tous les statuts</option>
+      <option value="EN_COURS">En cours</option>
+      <option value="EN_RETARD">En retard</option>
+      <option value="RENDU">Rendu</option>
+    </select>
+
+    <button class="btn btn-blue" onclick="resetFilters()">
+      <i class="fa-solid fa-filter-circle-xmark"></i> Réinitialiser
+    </button>
+  </div>
+
+  <!-- ── Table info ── -->
+  <div class="table-info">
+    <span id="tableInfo" style="font-size:13px;color:var(--text-3)"></span>
+  </div>
+
+  <!-- ── Table ── -->
+  <div class="table-wrapper" id="tableWrapper">
+    <table id="mainTable">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Étudiant</th>
+          <th>Livre</th>
+          <th>Date emprunt</th>
+          <th>Date retour prévue</th>
+          <th>Jours retard</th>
+          <th>Statut</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="tbody">
+
+        <!-- Empty state -->
+        <tr th:if="${#lists.isEmpty(emprunts)}">
+          <td colspan="8" class="empty-state">
+            <span class="empty-state-icon"><i class="fa-solid fa-clipboard-list"></i></span>
+            Aucun emprunt enregistré pour le moment.
+          </td>
+        </tr>
+
+        <!-- Rows -->
+        <tr th:each="emprunt : ${emprunts}"
+            th:data-id="${emprunt.idEmprunt}"
+            th:data-etudiant="${#strings.toLowerCase(emprunt.etudiant.nomEtudiant + ' ' + emprunt.etudiant.prenomEtudiant)}"
+            th:data-livre="${#strings.toLowerCase(emprunt.livre.titre)}"
+            th:data-statut="${emprunt.statut}">
+
+          <!-- ID -->
+          <td class="id-col" th:text="${emprunt.idEmprunt}"></td>
+
+          <!-- Étudiant -->
+          <td>
+            <span style="font-weight:600;color:var(--text-1)"
+                  th:text="${emprunt.etudiant.nomEtudiant + ' ' + emprunt.etudiant.prenomEtudiant}"></span>
+          </td>
+
+          <!-- Livre -->
+          <td style="color:var(--text-2);font-size:13.5px" th:text="${emprunt.livre.titre}"></td>
+
+          <!-- Date emprunt -->
+          <td style="color:var(--text-2)" th:text="${emprunt.dateEmprunt}"></td>
+
+          <!-- Date retour prévue -->
+          <td style="color:var(--text-2)" th:text="${emprunt.datePrevue}"></td>
+
+          <!-- Jours retard -->
+          <td>
+            <span class="retard-badge"
+                  th:if="${emprunt.jourRetard > 0}"
+                  th:text="${emprunt.jourRetard + ' j'}"></span>
+            <span style="color:var(--text-3)"
+                  th:unless="${emprunt.jourRetard > 0}">—</span>
+          </td>
+
+          <!-- Statut -->
+          <td>
+            <span class="badge badge-info"    th:if="${emprunt.statut == 'EN_COURS'}">En cours</span>
+            <span class="badge badge-warning"  th:if="${emprunt.statut == 'EN_RETARD'}">En retard</span>
+            <span class="badge badge-success"  th:if="${emprunt.statut == 'RENDU'}">Rendu</span>
+          </td>
+
+          <!-- 3-dot menu -->
+          <td class="action-cell">
+            <button class="dots-btn" onclick="toggleActionMenu(this, event)">⋮</button>
+            <div class="action-dropdown">
+              <!-- Retourner (si pas encore rendu) -->
+              <a class="return-link"
+                 th:if="${emprunt.statut != 'RENDU'}"
+                 href="#"
+                 th:data-url="@{/emprunts/retourner/{id}(id=${emprunt.idEmprunt})}"
+                 onclick="event.preventDefault(); confirmerRetour(this.dataset.url)">
+                <i class="fa-solid fa-rotate-left"></i> Retourner
+              </a>
+              <!-- Supprimer -->
+              <button class="del-btn action-btn"
+                  th:data-url="@{/emprunts/supprimer/{id}(id=${emprunt.idEmprunt})}"
+                  onclick="confirmerSuppression(this.dataset.url, 'Supprimer cet emprunt ?')">
+                <i class="fa-solid fa-trash"></i> Supprimer
+              </button>
+            </div>
+          </td>
+
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ── Pagination ── -->
+  <div class="pagination" id="paginationWrap"></div>
+
+</div><!-- /content -->
+
+
+<!-- ══════════════════════════════════
+     MODAL — Confirmation suppression
+════════════════════════════════════ -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal-box">
+    <div class="modal-icon" id="modalIcon"><i id="modalIconI" class="fa-solid fa-trash"></i></div>
+    <div class="modal-title" id="modalTitle">Confirmer la suppression</div>
+    <div class="modal-msg"   id="modalMsg"></div>
+    <div class="modal-actions">
+      <button class="btn btn-cancel" onclick="closeModal()">
+        <i class="fa-solid fa-xmark"></i> Annuler
+      </button>
+      <button class="btn btn-danger-solid" id="modalConfirmBtn">
+        <i class="fa-solid fa-check"></i> Confirmer
+      </button>
+    </div>
+  </div>
 </div>
 
+
+<!-- ══════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════ -->
 <script>
-function confirmerRetour(url) {
-    document.getElementById('swal-container').innerHTML = `
-        <div class="swal-overlay">
-            <div class="swal-box">
-                <div class="swal-icon">📚</div>
-                <div class="swal-title">Confirmer le retour</div>
-                <div class="swal-msg">Confirmer le retour de ce livre ?</div>
-                <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
-                    <button class="swal-btn" style="background:#e2e8f0;color:#1a1a2e"
-                            onclick="closeAlert()">Annuler</button>
-                    <button class="swal-btn success"
-                            onclick="window.location.href='${url}'">Confirmer</button>
-                </div>
-            </div>
-        </div>`;
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   1. EXCEL DROPDOWN
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+const excelBtn  = document.getElementById('excelBtn');
+const excelMenu = document.getElementById('excelMenu');
+
+excelBtn.addEventListener('click', e => {
+  e.stopPropagation();
+  excelMenu.classList.toggle('open');
+});
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   2. PROGRESS BAR
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function startProgress() {
+  const bar  = document.getElementById('progressBar');
+  const fill = document.getElementById('progress');
+  bar.style.display = 'block';
+  fill.style.width  = '0%';
+  let w = 0;
+  const iv = setInterval(() => {
+    if (w >= 95) clearInterval(iv);
+    else w += 4;
+    fill.style.width = w + '%';
+  }, 40);
 }
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   3. 3-DOT ACTION MENU
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function toggleActionMenu(btn, e) {
+  e.stopPropagation();
+  const menu   = btn.nextElementSibling;
+  const isOpen = menu.classList.contains('open');
+  closeAllMenus();
+
+  if (!isOpen) {
+    const rect       = btn.getBoundingClientRect();
+    const menuHeight = 110;
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const menuWidth  = 175;
+
+    let left = rect.right - menuWidth;
+    if (left < 8) left = rect.left;
+
+    menu.style.left = left + 'px';
+    if (spaceBelow < menuHeight + 10) {
+      menu.style.top = (rect.top - menuHeight - 4) + 'px';
+    } else {
+      menu.style.top = (rect.bottom + 4) + 'px';
+    }
+    menu.classList.add('open');
+  }
+}
+
+function closeAllMenus() {
+  document.querySelectorAll('.action-dropdown.open').forEach(m => m.classList.remove('open'));
+  excelMenu.classList.remove('open');
+}
+
+document.addEventListener('click', closeAllMenus);
+document.getElementById('tableWrapper').addEventListener('scroll', closeAllMenus);
+window.addEventListener('scroll', closeAllMenus);
+window.addEventListener('resize', closeAllMenus);
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   4. FILTRES EN TEMPS RÉEL
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function applyFilters() {
+  const search = document.getElementById('searchLive').value.toLowerCase().trim();
+  const stat   = document.getElementById('statFilter').value;
+  const rows   = document.querySelectorAll('#tbody tr[data-id]');
+  let visible  = 0;
+
+  rows.forEach(tr => {
+    const etudiant = tr.dataset.etudiant || '';
+    const livre    = tr.dataset.livre    || '';
+    const statut   = tr.dataset.statut   || '';
+
+    const okSearch = !search || etudiant.includes(search) || livre.includes(search);
+    const okStat   = !stat   || statut === stat;
+    const show     = okSearch && okStat;
+
+    tr.style.display = show ? '' : 'none';
+    if (show) visible++;
+  });
+
+  updateTableInfo(visible, rows.length);
+  currentPage = 1;
+  renderPagination(visible);
+}
+
+function resetFilters() {
+  document.getElementById('searchLive').value = '';
+  document.getElementById('statFilter').value = '';
+  applyFilters();
+}
+
+function updateTableInfo(visible, total) {
+  const el = document.getElementById('tableInfo');
+  el.textContent = visible === total
+    ? total + ' emprunt(s) au total'
+    : visible + ' résultat(s) sur ' + total;
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   5. PAGINATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+const PER_PAGE = 10;
+let   currentPage = 1;
+
+function getVisibleRows() {
+  return Array.from(document.querySelectorAll('#tbody tr[data-id]'))
+    .filter(tr => tr.style.display !== 'none');
+}
+
+function initPagination() {
+  const total = document.querySelectorAll('#tbody tr[data-id]').length;
+  updateTableInfo(total, total);
+  renderPagination(total);
+  showPage(1);
+}
+
+function renderPagination(visibleCount) {
+  const wrap  = document.getElementById('paginationWrap');
+  const total = Math.ceil(visibleCount / PER_PAGE);
+  if (total <= 1) { wrap.innerHTML = ''; return; }
+
+  let html = `<button class="pg-btn" onclick="changePage(${currentPage-1})" ${currentPage===1?'disabled':''}>
+    <i class="fa-solid fa-chevron-left"></i></button>`;
+
+  for (let i = 1; i <= total; i++) {
+    if (i === 1 || i === total || (i >= currentPage-1 && i <= currentPage+1)) {
+      html += `<button class="pg-btn${i===currentPage?' active':''}" onclick="changePage(${i})">${i}</button>`;
+    } else if (i === currentPage-2 || i === currentPage+2) {
+      html += `<span style="color:var(--text-3);padding:0 4px">…</span>`;
+    }
+  }
+
+  html += `<button class="pg-btn" onclick="changePage(${currentPage+1})" ${currentPage===total?'disabled':''}>
+    <i class="fa-solid fa-chevron-right"></i></button>`;
+
+  wrap.innerHTML = html;
+}
+
+function changePage(page) {
+  currentPage = page;
+  showPage(page);
+  renderPagination(getVisibleRows().length);
+  document.getElementById('tableWrapper').scrollTop = 0;
+}
+
+function showPage(page) {
+  const rows  = getVisibleRows();
+  const start = (page - 1) * PER_PAGE;
+  rows.forEach((tr, i) => {
+    tr.style.display = (i >= start && i < start + PER_PAGE) ? '' : 'none';
+  });
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   6. MODAL — Suppression
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function confirmerSuppression(url, message) {
+  document.getElementById('modalIcon').className  = 'modal-icon danger';
+  document.getElementById('modalIconI').className = 'fa-solid fa-trash';
+  document.getElementById('modalTitle').textContent = 'Confirmer la suppression';
+  document.getElementById('modalMsg').textContent   = message;
+
+  const btn = document.getElementById('modalConfirmBtn');
+  btn.innerHTML   = '<i class="fa-solid fa-trash"></i> Supprimer';
+  btn.style.background = '#ef4444';
+  btn.onclick = () => { startProgress(); window.location.href = url; };
+
+  document.getElementById('deleteModal').classList.add('show');
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   7. MODAL — Retour livre
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function confirmerRetour(url) {
+  document.getElementById('modalIcon').className  = 'modal-icon success';
+  document.getElementById('modalIconI').className = 'fa-solid fa-rotate-left';
+  document.getElementById('modalTitle').textContent = 'Confirmer le retour';
+  document.getElementById('modalMsg').textContent   = 'Confirmer le retour de ce livre ?';
+
+  const btn = document.getElementById('modalConfirmBtn');
+  btn.innerHTML   = '<i class="fa-solid fa-check"></i> Confirmer';
+  btn.style.background = '#22c55e';
+  btn.onclick = () => { startProgress(); window.location.href = url; };
+
+  document.getElementById('deleteModal').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('deleteModal').classList.remove('show');
+}
+
+document.getElementById('deleteModal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   8. INIT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+document.addEventListener('DOMContentLoaded', () => {
+  initPagination();
+});
 </script>
 </body>
 </html>
